@@ -1,0 +1,184 @@
+/* ============================================================================
+   ALTINDAĞ — ORTAK UYGULAMA KATMANI
+   Menü + footer enjeksiyonu, mobil menü, favoriler, WhatsApp linki, animasyon.
+   ========================================================================== */
+(function () {
+  "use strict";
+  const CFG = window.ALTINDAG_CONFIG;
+  const A = window.ALTINDAG = window.ALTINDAG || {};
+
+  // JS çalışıyor → animasyonlu giriş devreye girsin (JS yoksa içerik direkt görünür).
+  document.documentElement.classList.add("js");
+
+  /* --- yardımcılar --------------------------------------------------- */
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+  A.esc = esc;
+  const el = (html) => { const t = document.createElement("template"); t.innerHTML = html.trim(); return t.content.firstElementChild; };
+
+  A.wa = function (mesaj) {
+    const num = (CFG.iletisim.whatsapp || "").replace(/\D/g, "");
+    return "https://wa.me/" + num + (mesaj ? "?text=" + encodeURIComponent(mesaj) : "");
+  };
+  A.bilgiAlLink = function (urun, renkAd) {
+    const m = CFG.bilgiAl.mesajSablonu.replace("{urun}", urun.ad + " – " + urun.turAd).replace("{renk}", renkAd || (urun.renkler[0] && urun.renkler[0].ad) || "");
+    return A.wa(m);
+  };
+
+  /* --- FAVORİLER ---------------------------------------------------- */
+  const FKEY = "altindag_favoriler";
+  const fav = A.fav = {
+    list() { try { return JSON.parse(localStorage.getItem(FKEY) || "[]"); } catch (e) { return []; } },
+    _save(a) { try { localStorage.setItem(FKEY, JSON.stringify(a)); } catch (e) {} window.dispatchEvent(new CustomEvent("fav-degisti")); },
+    has(id) { return this.list().indexOf(id) > -1; },
+    count() { return this.list().length; },
+    toggle(id) {
+      const a = this.list(); const i = a.indexOf(id);
+      if (i > -1) a.splice(i, 1); else a.push(id);
+      this._save(a); return i === -1;
+    },
+    clear() { this._save([]); }
+  };
+
+  /* --- MENÜ -------------------------------------------------------- */
+  const dagIkon = `<svg class="dag" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M2 20L9 6l4 7 3-4 6 11H2z" fill="#b8893b"/><path d="M9 6l4 7 3-4-2.5-1.8L9 6z" fill="#93691f"/></svg>`;
+
+  function navPanel() {
+    const kats = (A.kategoriler || []);
+    return kats.map(k => `
+      <div class="baslik">${esc(k.ad)}</div>
+      ${k.turler.map(t => `<a href="katalog.html?kat=${k.key}&tur=${t.key}">${esc(t.ad)}</a>`).join("")}
+      <a href="katalog.html?kat=${k.key}" style="grid-column:1/-1;color:var(--altin-koyu);font-weight:600">Tüm ${esc(k.ad)} →</a>
+    `).join("");
+  }
+
+  function buildHeader() {
+    const sayfa = document.body.dataset.sayfa || "";
+    const kalp = `<svg viewBox="0 0 24 24"><path d="M12 21s-7-4.6-9.5-9C1 9 2.5 5.5 6 5.5c2 0 3.3 1.2 4 2.3.7-1.1 2-2.3 4-2.3 3.5 0 5 3.5 3.5 6.5C19 16.4 12 21 12 21z"/></svg>`;
+    const header = el(`
+<header class="ust">
+  <div class="kap ust-ic">
+    <a class="logo" href="index.html">${dagIkon}${esc(CFG.marka)}</a>
+    <button class="menu-ac" aria-label="Menü" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+    </button>
+    <nav class="ana-nav" id="anaNav">
+      <a href="index.html" ${sayfa === "ana" ? 'aria-current="page"' : ""}>Ana Sayfa</a>
+      <div class="nav-grup">
+        <a href="urunler.html" ${sayfa === "urunler" || sayfa === "katalog" || sayfa === "urun" ? 'aria-current="page"' : ""}>Ürünler</a>
+        <div class="nav-panel">${navPanel()}</div>
+      </div>
+      <a href="hakkimizda.html" ${sayfa === "hakkimizda" ? 'aria-current="page"' : ""}>Hakkımızda</a>
+      <a href="iletisim.html" ${sayfa === "iletisim" ? 'aria-current="page"' : ""}>İletişim</a>
+      <a href="favoriler.html" class="fav-rozet" ${sayfa === "favoriler" ? 'aria-current="page"' : ""}>İlgilendiklerim <b data-fav-say hidden>0</b></a>
+      <a class="btn wa kucuk" href="${A.wa('Merhaba, mağazanız hakkında bilgi almak istiyorum.')}" target="_blank" rel="noopener" style="margin-left:.4rem">WhatsApp</a>
+    </nav>
+  </div>
+</header>`);
+
+    const mount = document.getElementById("site-ust");
+    (mount || document.body).insertBefore(header, mount ? null : document.body.firstChild);
+    if (mount) mount.replaceWith(header);
+
+    const btn = header.querySelector(".menu-ac");
+    const nav = header.querySelector("#anaNav");
+    const mobil = () => window.matchMedia("(max-width: 900px)").matches;
+    btn.addEventListener("click", () => {
+      const acik = nav.classList.toggle("acik");
+      btn.setAttribute("aria-expanded", acik);
+    });
+    // Mobilde "Ürünler" başlığı alt menüyü açıp kapatır (gezinme değil).
+    const grup = header.querySelector(".nav-grup");
+    if (grup) grup.querySelector(":scope > a").addEventListener("click", (e) => {
+      if (mobil()) { e.preventDefault(); grup.classList.toggle("acik"); }
+    });
+    nav.querySelectorAll("a").forEach(a => a.addEventListener("click", (e) => {
+      if (a.closest(".nav-grup") && a === grup.querySelector(":scope > a") && mobil()) return;
+      nav.classList.remove("acik");
+    }));
+    guncelleFavRozet();
+  }
+
+  function buildFooter() {
+    const s = CFG.sosyal || {};
+    const sosLinks = Object.entries({ Instagram: s.instagram, Facebook: s.facebook, YouTube: s.youtube, TikTok: s.tiktok })
+      .filter(([, v]) => v).map(([k, v]) => `<li><a href="${esc(v)}" target="_blank" rel="noopener">${k}</a></li>`).join("");
+    const katLinks = (A.kategoriler || []).map(k => `<li><a href="katalog.html?kat=${k.key}">${esc(k.ad)}</a></li>`).join("");
+    const footer = el(`
+<footer class="alt">
+  <div class="kap alt-ic">
+    <div>
+      <div class="logo">${dagIkon}${esc(CFG.marka)}</div>
+      <p style="font-size:.9rem;max-width:32ch">${esc(CFG.slogan)}</p>
+      <p style="font-size:.82rem;opacity:.7">${CFG.kurulusYili ? esc(CFG.kurulusYili) + "'den beri" : ""}</p>
+    </div>
+    <div><h4>Ürünler</h4><ul>${katLinks}</ul></div>
+    <div><h4>Kurumsal</h4><ul>
+      <li><a href="hakkimizda.html">Hakkımızda</a></li>
+      <li><a href="iletisim.html">İletişim</a></li>
+      <li><a href="favoriler.html">İlgilendiklerim</a></li>
+    </ul></div>
+    <div><h4>İletişim</h4><ul>
+      <li><a href="tel:${esc(CFG.iletisim.telefonLink)}">${esc(CFG.iletisim.telefon)}</a></li>
+      <li><a href="${A.wa('Merhaba, bilgi almak istiyorum.')}" target="_blank" rel="noopener">WhatsApp</a></li>
+      <li><a href="mailto:${esc(CFG.iletisim.eposta)}">${esc(CFG.iletisim.eposta)}</a></li>
+      <li style="opacity:.8">${esc(CFG.iletisim.adres)}</li>
+      ${sosLinks}
+    </ul></div>
+  </div>
+  <div class="kap alt-serit">
+    <span>© ${new Date().getFullYear()} ${esc(CFG.marka)}. Tüm hakları saklıdır.</span>
+    <span>Dijital mağaza — fiyat bilgisi için WhatsApp hattımıza yazın.</span>
+  </div>
+</footer>`);
+    const mount = document.getElementById("site-alt");
+    if (mount) mount.replaceWith(footer); else document.body.appendChild(footer);
+  }
+
+  function guncelleFavRozet() {
+    const n = fav.count();
+    document.querySelectorAll("[data-fav-say]").forEach(b => { b.textContent = n; b.hidden = n === 0; });
+  }
+  window.addEventListener("fav-degisti", guncelleFavRozet);
+
+  /* --- Scroll animasyonu (güvenli: JS/gözlemci yoksa içerik yine görünür) --- */
+  function hepsiniGoster() {
+    document.querySelectorAll(".anim-yuksel:not(.gorunur)").forEach(n => n.classList.add("gorunur"));
+  }
+  function animasyonBaslat() {
+    const hedefler = document.querySelectorAll(".anim-yuksel:not(.gorunur)");
+    if (!hedefler.length) return;
+    if (!("IntersectionObserver" in window)) { hepsiniGoster(); return; }
+    const io = new IntersectionObserver((girisler) => {
+      girisler.forEach(g => { if (g.isIntersecting) { g.target.classList.add("gorunur"); io.unobserve(g.target); } });
+    }, { threshold: .1, rootMargin: "0px 0px -5% 0px" });
+    hedefler.forEach(n => io.observe(n));
+    // Emniyet ağı: 1,5 sn içinde beliren yoksa hepsini aç (yazdırma/webview/eski tarayıcı).
+    clearTimeout(animasyonBaslat._t);
+    animasyonBaslat._t = setTimeout(hepsiniGoster, 1500);
+  }
+  A.animasyonTara = animasyonBaslat;
+  window.addEventListener("load", () => setTimeout(hepsiniGoster, 400));
+  window.addEventListener("beforeprint", hepsiniGoster);
+
+  /* --- Duyuru şeridi (kesintisiz kaymak için iki kopya) -------- */
+  function buildDuyuru() {
+    const box = document.getElementById("duyuru");
+    if (!box) return;
+    const d = CFG.duyuruSeridi;
+    if (!d || !d.aktif || !d.metin) { box.hidden = true; return; }
+    const seg = `<span>${esc(d.metin)}</span>`;
+    box.innerHTML = `<div class="duyuru-serit" aria-hidden="false">${seg}${seg}</div>`;
+    box.hidden = false;
+  }
+
+  /* --- başlat -------------------------------------------------- */
+  function init() {
+    buildDuyuru();
+    buildHeader();
+    buildFooter();
+    animasyonBaslat();
+    if (A.chatbotBaslat) A.chatbotBaslat();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();

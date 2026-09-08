@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Altındağ — Perde, Halı, Züccaciye ve Ev Tekstili</title>
+<meta name="description" content="Altındağ mağazasının dijital vitrini. Perde, halı, züccaciye ve ev tekstili modellerini inceleyin, renkleri deneyin, beğendiklerinizi WhatsApp'tan sorun.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#2b2620">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-sayfa="ana">
+<div class="duyuru" id="duyuru" hidden></div>
+<div id="site-ust"></div>
+
+<main>
+  <section class="hero">
+    <div class="kap hero-ic">
+      <div class="hero-metin">
+        <span class="kicik anim-yuksel">Mağazamız artık cebinizde</span>
+        <h1 class="anim-yuksel">Evinizin dokusu,<br>tek bir vitrinde.</h1>
+        <p class="lead anim-yuksel">Perdeden halıya, sofradan yatak odasına — Altındağ'ın tüm ürünlerini inceleyin,
+        renkleri anında deneyin, beğendiklerinizi listeleyip fiyatını WhatsApp'tan öğrenin.</p>
+        <div class="cta anim-yuksel">
+          <a class="btn" href="urunler.html">Ürünleri keşfet</a>
+          <a class="btn hayalet" href="hakkimizda.html">Hakkımızda</a>
+        </div>
+        <div class="hero-sayac anim-yuksel">
+          <div><b>4</b><span>kategori</span></div>
+          <div><b>26</b><span>ürün türü</span></div>
+          <div><b>100+</b><span>model · 5 renk</span></div>
+        </div>
+      </div>
+      <div class="hero-gorsel anim-yuksel" id="hero-gorsel" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <section class="bolum" style="padding-top:0">
+    <div class="kap">
+      <div class="bolum-bas">
+        <div><span class="etiket">Kategoriler</span><h2>Dört dünya, tek çatı</h2></div>
+        <p>Her kategori kendi türlerine ayrılır; aradığınız modele hızlıca ulaşırsınız.</p>
+      </div>
+      <div class="izgara k2" id="ana-kategoriler"></div>
+    </div>
+  </section>
+
+  <section class="bolum" style="padding-top:0">
+    <div class="kap">
+      <div class="bolum-bas">
+        <div><span class="etiket">Vitrin</span><h2>Öne çıkan modeller</h2></div>
+        <a class="btn hayalet kucuk" href="urunler.html">Tümünü gör</a>
+      </div>
+      <div class="izgara k4" id="ana-vitrin"></div>
+    </div>
+  </section>
+
+  <section class="bolum" style="background:var(--kagit);border-block:1px solid var(--cizgi)">
+    <div class="kap">
+      <div class="bolum-bas"><div><span class="etiket">Nasıl çalışır</span><h2>Üç adımda bilgi alın</h2></div></div>
+      <div class="serit-ozellik">
+        <div class="anim-yuksel"><b>1 · İnceleyin</b><p>Kategoriden türe inin, modeli açın, 5 rengi anında deneyin.</p></div>
+        <div class="anim-yuksel"><b>2 · Listeleyin</b><p>Beğendiklerinizi ♡ ile "İlgilendiklerim" listesine ekleyin.</p></div>
+        <div class="anim-yuksel"><b>3 · Sorun</b><p>Tek dokunuşla WhatsApp'tan ölçü ve net fiyat bilgisi alın.</p></div>
+        <div class="anim-yuksel"><b>+ Ücretsiz keşif</b><p>Kararsızsanız adresinize gelip ölçü ve öneri sunuyoruz.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bolum">
+    <div class="kap" style="text-align:center">
+      <span class="etiket">Yardıma mı ihtiyacınız var?</span>
+      <h2>Sağ alttaki rehber size yol gösterir</h2>
+      <p style="max-width:52ch;margin-inline:auto;color:var(--murekkep-2)">
+        "Nasıl ölçü alınır?", "Zebra perde modelleri", "Adresiniz nedir?" — sorun, sizi doğru yere götürsün.
+        İsterseniz doğrudan WhatsApp hattımıza da yazabilirsiniz.</p>
+      <p><a class="btn wa" id="heroWa" href="#" target="_blank" rel="noopener">WhatsApp'tan yaz</a></p>
+    </div>
+  </section>
+</main>
+
+<div id="site-alt"></div>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/visuals.js"></script>
+<script src="assets/js/catalog.js"></script>
+<script src="assets/js/chatbot.js"></script>
+<script src="assets/js/app.js"></script>
+<script>
+  (function(){
+    var w = document.getElementById("heroWa");
+    if (w) w.href = window.ALTINDAG.wa("Merhaba, Altındağ ürünleri hakkında bilgi almak istiyorum.");
+  })();
+</script>
+</body>
+</html>

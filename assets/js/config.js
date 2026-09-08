@@ -1,0 +1,59 @@
+/* ============================================================================
+   ALTINDAĞ — MAĞAZA AYARLARI
+   ----------------------------------------------------------------------------
+   Bu dosya sitenin TEK düzenleme noktasıdır. Mağaza sahibi buradaki bilgileri
+   kendi bilgileriyle değiştirir; sitenin geri kalanına dokunmaya gerek yoktur.
+   ========================================================================== */
+
+window.ALTINDAG_CONFIG = {
+
+  /* --- Mağaza kimliği ------------------------------------------------------ */
+  marka: "Altındağ",
+  slogan: "Evinizin dokusu, perdeden halıya, sofradan yatak odasına.",
+  kurulusYili: 1998,
+
+  /* --- İletişim (PLACEHOLDER — gerçek bilgilerle değiştirin) -------------- */
+  iletisim: {
+    // WhatsApp numarası: ülke kodu + numara, SADECE rakam. Örn: 905XXXXXXXXX
+    whatsapp: "905000000000",
+    // Görünen telefon (tıklayınca arama başlar)
+    telefon: "+90 500 000 00 00",
+    telefonLink: "+905000000000",
+    eposta: "info@altindagmagaza.com",
+    adres: "Örnek Mah. Çarşı Cad. No: 00, Merkez / İl",
+    // Google Haritalar'da "paylaş > yer yerleştir" ile alınan embed linki:
+    haritaEmbed: "",
+    calismaSaatleri: [
+      { gun: "Pazartesi – Cumartesi", saat: "09:00 – 19:00" },
+      { gun: "Pazar", saat: "10:00 – 17:00" }
+    ]
+  },
+
+  /* --- Sosyal medya (boş bırakılanlar gizlenir) -------------------------- */
+  sosyal: {
+    instagram: "https://instagram.com/",
+    facebook: "",
+    youtube: "",
+    tiktok: ""
+  },
+
+  /* --- Ana sayfa kampanya / duyuru şeridi -------------------------------- */
+  duyuruSeridi: {
+    aktif: true,
+    metin: "Yeni sezon perde ve kışlık halı koleksiyonu mağazamızda • Ücretsiz keşif ve ölçü"
+  },
+
+  /* --- "Bilgi Al" butonu davranışı -------------------------------------- */
+  bilgiAl: {
+    // Müşteri WhatsApp'a yönlenince otomatik yazılan mesaj şablonu.
+    // {urun} ve {renk} yer tutucuları doldurulur.
+    mesajSablonu: "Merhaba, web sitenizdeki \"{urun}\" ürünü ({renk}) hakkında fiyat bilgisi almak istiyorum.",
+    favoriMesajBasi: "Merhaba, sitenizde beğendiğim şu ürünler hakkında bilgi almak istiyorum:"
+  },
+
+  /* --- İleride yapay zekâ chatbot için (şimdilik pasif) ----------------- */
+  chatbotAI: {
+    aktif: false,
+    endpoint: ""   // ileride kendi backend adresiniz
+  }
+};

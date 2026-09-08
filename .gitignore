@@ -1,0 +1,17 @@
+node_modules/
+venv/
+env/
+__pycache__/
+*.pyc
+bin/
+obj/
+dist/
+build/
+out/
+.env
+.env.local
+.vscode/
+.idea/
+*.log
+.DS_Store
+Thumbs.db

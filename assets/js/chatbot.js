@@ -1,0 +1,285 @@
+/* ============================================================================
+   ALTINDAĞ — REHBER CHATBOT (kural tabanlı)
+   ----------------------------------------------------------------------------
+   Menü/buton akışı + basit anahtar kelime eşleştirme.
+   İleride yapay zekâ: CFG.chatbotAI.aktif = true yapıp endpoint tanımlayın;
+   yanit() fonksiyonu otomatik olarak oraya sorar (aşağıda hazır kanca var).
+   ========================================================================== */
+(function () {
+  "use strict";
+  const A = window.ALTINDAG;
+  const CFG = window.ALTINDAG_CONFIG;
+  const esc = A.esc;
+
+  /* --- akış düğümleri ------------------------------------------------ */
+  const NODES = {
+    ana: {
+      mesaj: `Merhaba! Ben Altındağ'ın dijital rehberiyim. 👋 Size nasıl yardımcı olayım?`,
+      secenekler: [
+        { e: "📐 Nasıl ölçü alınır?", git: "olcu" },
+        { e: "🪟 Perde modelleri", git: "perde" },
+        { e: "🧶 Halı modelleri", git: "hali" },
+        { e: "🛏️ Ev tekstili modelleri", git: "tekstil" },
+        { e: "🍽️ Züccaciye modelleri", git: "zuccaciye" },
+        { e: "🏬 Hakkımızda", git: "hakkinda" },
+        { e: "📞 İletişim / adres", git: "iletisim" }
+      ]
+    },
+
+    olcu: {
+      mesaj: "Hangi ürün için ölçü almak istiyorsunuz?",
+      secenekler: [
+        { e: "Perde ölçüsü", git: "olcu_perde" },
+        { e: "Halı ölçüsü", git: "olcu_hali" },
+        { e: "Yatak örtüsü / nevresim", git: "olcu_tekstil" },
+        { e: "◀ Ana menü", git: "ana" }
+      ]
+    },
+    olcu_perde: {
+      mesaj: [
+        "🪟 <b>Perde ölçüsü almak</b>",
+        "1) <b>En:</b> Kornişin/rayın bir ucundan diğer ucuna ölçün. Pencereden ~15–20 cm geniş olması güzel durur.",
+        "2) <b>Boy:</b> Kornişten istediğiniz bitiş noktasına (pervaz altı, radyatör üstü ya da yere kadar) ölçün.",
+        "3) <b>Pile payı:</b> Dolgun görünüm için eni <b>2–3 kat</b> alınır. Biz hesaplıyoruz, siz sadece pencere ölçüsünü söyleyin.",
+        "İpucu: Ürün sayfalarındaki <i>“Ölçü & kumaş yardımcısı”</i> kutusuna ölçüyü girip yaklaşık kumaş miktarını görebilirsiniz.",
+        "Emin değilseniz <b>ücretsiz keşif</b> yapıyoruz."
+      ],
+      secenekler: [
+        { e: "Perde modellerine git", git: "perde" },
+        { e: "WhatsApp'tan keşif iste", url: () => A.wa("Merhaba, perde için ücretsiz keşif/ölçü randevusu almak istiyorum.") },
+        { e: "◀ Ana menü", git: "ana" }
+      ]
+    },
+    olcu_hali: {
+      mesaj: [
+        "🧶 <b>Halı ölçüsü almak</b>",
+        "• Odanın <b>en</b> ve <b>boy</b> ölçüsünü alın.",
+        "• Genel kural: halının kenarında her yönde <b>15–25 cm zemin</b> görünmesi şık durur.",
+        "• Oturma grubunda en az sehpa + koltukların ön ayakları halının üstünde olmalı.",
+        "• Standart boylar: 80×150, 120×180, 160×230, 200×290, 240×340 cm.",
+        "Ürün sayfasındaki <i>“Halı ölçü yardımcısı”</i> oda ölçünüze göre boy önerir."
+      ],
+      secenekler: [
+        { e: "Halı modellerine git", git: "hali" },
+        { e: "WhatsApp'tan sor", url: () => A.wa("Merhaba, odam için uygun halı ölçüsü konusunda yardım istiyorum.") },
+        { e: "◀ Ana menü", git: "ana" }
+      ]
+    },
+    olcu_tekstil: {
+      mesaj: [
+        "🛏️ <b>Yatak örtüsü / nevresim ölçüsü</b>",
+        "• <b>Tek kişilik</b> yatak: 90–120 cm genişlik → örtü ~180×240 cm, nevresim 160×220 cm.",
+        "• <b>Çift kişilik</b> yatak: 140–160 cm genişlik → örtü ~240×260 cm, nevresim 200×220 cm.",
+        "• Yatak yüksekliği fazlaysa (baza + yatak) bir üst ölçüyü tercih edin.",
+        "Havlularda: yüz 50×90, banyo 70×140, büyük banyo 90×150 cm."
+      ],
+      secenekler: [
+        { e: "Ev tekstili modelleri", git: "tekstil" },
+        { e: "◀ Ana menü", git: "ana" }
+      ]
+    },
+
+    perde: { mesajFn: () => turMesaj("perde"), seceneklerFn: () => turSecenek("perde") },
+    hali: { mesajFn: () => turMesaj("hali"), seceneklerFn: () => turSecenek("hali") },
+    tekstil: { mesajFn: () => turMesaj("ev-tekstil"), seceneklerFn: () => turSecenek("ev-tekstil") },
+    zuccaciye: { mesajFn: () => turMesaj("zuccaciye"), seceneklerFn: () => turSecenek("zuccaciye") },
+
+    hakkinda: {
+      mesaj: [
+        `🏬 <b>${esc(CFG.marka)}</b>`,
+        `${esc(CFG.kurulusYili)} yılından bu yana perde, halı, züccaciye ve ev tekstilinde; kaliteyi, doğru ürünü ve dürüst fiyatı bir araya getiriyoruz.`,
+        "Bu site, mağazamızın vitrinini cebinize taşır: ürünleri inceleyin, renkleri deneyin, beğendiklerinizi listeleyin — fiyat için bize yazın.",
+        "Ücretsiz keşif, ölçü ve montaj (perde) hizmeti veriyoruz."
+      ],
+      secenekler: [
+        { e: "Hakkımızda sayfası", url: () => "hakkimizda.html" },
+        { e: "◀ Ana menü", git: "ana" }
+      ]
+    },
+    iletisim: {
+      mesajFn: () => [
+        "📞 <b>İletişim</b>",
+        `Telefon: <a href="tel:${esc(CFG.iletisim.telefonLink)}">${esc(CFG.iletisim.telefon)}</a>`,
+        `WhatsApp: <a href="${A.wa("Merhaba, bilgi almak istiyorum.")}" target="_blank" rel="noopener">hemen yaz</a>`,
+        `E-posta: <a href="mailto:${esc(CFG.iletisim.eposta)}">${esc(CFG.iletisim.eposta)}</a>`,
+        `Adres: ${esc(CFG.iletisim.adres)}`,
+        "Çalışma saatleri: " + CFG.iletisim.calismaSaatleri.map(s => `${esc(s.gun)} ${esc(s.saat)}`).join(" · ")
+      ],
+      secenekler: [
+        { e: "İletişim sayfası", url: () => "iletisim.html" },
+        { e: "WhatsApp'a bağlan", url: () => A.wa("Merhaba, bilgi almak istiyorum.") },
+        { e: "◀ Ana menü", git: "ana" }
+      ]
+    }
+  };
+
+  function turMesaj(kat) {
+    const k = A.kategoriler.find(x => x.key === kat);
+    return [`<b>${esc(k.ad)}</b> — ${esc(k.kisa)}`, "Hangi türe bakalım? (Sizi doğrudan modellere götürürüm)"];
+  }
+  function turSecenek(kat) {
+    const k = A.kategoriler.find(x => x.key === kat);
+    const arr = k.turler.map(t => ({ e: t.ad, url: () => `katalog.html?kat=${k.key}&tur=${t.key}` }));
+    arr.push({ e: `Tüm ${k.ad}`, url: () => `katalog.html?kat=${k.key}` });
+    arr.push({ e: "◀ Ana menü", git: "ana" });
+    return arr;
+  }
+
+  /* --- anahtar kelime eşleştirme --------------------------------- */
+  function eslesme(metin) {
+    const t = metin.toLocaleLowerCase("tr");
+    const har = (arr) => arr.some(w => t.includes(w));
+    if (har(["ölçü", "olcu", "nasıl ölç", "kaç metre", "ebat"])) {
+      if (har(["perde", "tül", "tul", "fon", "zebra", "stor"])) return "olcu_perde";
+      if (har(["halı", "hali"])) return "olcu_hali";
+      if (har(["nevresim", "yatak", "örtü", "ortu", "havlu"])) return "olcu_tekstil";
+      return "olcu";
+    }
+    if (har(["perde", "tül", "tul", "güneşlik", "guneslik", "fon", "zebra", "stor", "cam balkon", "cambalkon", "rustik"])) return "perde";
+    if (har(["halı", "hali", "kilim", "yolluk", "shaggy"])) return "hali";
+    if (har(["havlu", "bornoz", "nevresim", "battaniye", "yorgan", "yatak örtü", "koltuk örtü", "pike"])) return "tekstil";
+    if (har(["çaydanlık", "caydanlik", "bardak", "fincan", "bıçak", "bicak", "tencere", "tava", "züccaciye", "zuccaciye"])) return "zuccaciye";
+    if (har(["hakkında", "hakkinda", "kimsiniz", "mağaza", "magaza", "ne zaman kur"])) return "hakkinda";
+    if (har(["iletişim", "iletisim", "adres", "telefon", "nerede", "konum", "saat", "açık mı", "acik mi", "whatsapp"])) return "iletisim";
+    if (har(["fiyat", "kaç para", "kac para", "ücret", "ucret", "kaça"])) return "fiyat";
+    if (har(["merhaba", "selam", "iyi günler", "kolay gelsin"])) return "ana";
+    return null;
+  }
+
+  /* --- arayüz -------------------------------------------------- */
+  let acik = false, pencere, akis;
+
+  function mount() {
+    const btn = document.createElement("button");
+    btn.className = "cb-ac"; btn.setAttribute("aria-label", "Yardım sohbeti");
+    btn.innerHTML = `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h16a2 2 0 012 2v10a2 2 0 01-2 2H8l-4 4V6a2 2 0 012-2z"/></svg>`;
+    document.body.appendChild(btn);
+
+    pencere = document.createElement("section");
+    pencere.className = "cb-pencere kapali"; pencere.hidden = true;
+    pencere.innerHTML = `
+      <div class="cb-bas"><span class="nokta"></span><b>Altındağ Rehber</b>
+        <button aria-label="Kapat" data-kapat>×</button></div>
+      <div class="cb-akis" id="cbAkis"></div>
+      <form class="cb-girdi" id="cbForm" autocomplete="off">
+        <input id="cbInput" placeholder="Sorunuzu yazın… (ör. zebra perde)" aria-label="Mesaj">
+        <button type="submit" aria-label="Gönder">➤</button>
+      </form>`;
+    document.body.appendChild(pencere);
+    akis = pencere.querySelector("#cbAkis");
+
+    btn.addEventListener("click", () => ac(!acik));
+    pencere.querySelector("[data-kapat]").addEventListener("click", () => ac(false));
+    pencere.querySelector("#cbForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const inp = pencere.querySelector("#cbInput");
+      const v = inp.value.trim(); if (!v) return;
+      inp.value = "";
+      benMesaj(v);
+      cevapla(v);
+    });
+  }
+
+  function ac(durum) {
+    acik = durum;
+    if (durum) {
+      pencere.hidden = false;
+      const raf = window.requestAnimationFrame || (cb => setTimeout(cb, 16));
+      raf(() => pencere.classList.remove("kapali"));
+      if (!akis.childElementCount) goster("ana");
+    } else {
+      pencere.classList.add("kapali");
+      setTimeout(() => { pencere.hidden = true; }, 220);
+    }
+  }
+
+  function botMesaj(html) {
+    const d = document.createElement("div");
+    d.className = "cb-mesaj bot"; d.innerHTML = html;
+    akis.appendChild(d); kaydir();
+  }
+  function benMesaj(txt) {
+    const d = document.createElement("div");
+    d.className = "cb-mesaj ben"; d.textContent = txt;
+    akis.appendChild(d); kaydir();
+  }
+  function yaziyor() {
+    const d = document.createElement("div");
+    d.className = "cb-mesaj bot"; d.innerHTML = `<div class="cb-yaziyor"><i></i><i></i><i></i></div>`;
+    akis.appendChild(d); kaydir(); return d;
+  }
+  function kaydir() { akis.scrollTop = akis.scrollHeight; }
+
+  function seceneklerYaz(list) {
+    // önceki seçenek grubunu (artık geçmiş) kaldır
+    const eski = akis.querySelector(".cb-secenekler");
+    if (eski) eski.remove();
+    const kutu = document.createElement("div");
+    kutu.className = "cb-secenekler";
+    list.forEach(s => {
+      const b = document.createElement("button");
+      b.textContent = s.e;
+      b.addEventListener("click", () => {
+        benMesaj(s.e.replace(/^[^\wÇĞİÖŞÜçğıöşü]+/, "").trim());
+        kutu.remove();
+        if (s.url) { const u = typeof s.url === "function" ? s.url() : s.url; window.open(u, u.startsWith("http") ? "_blank" : "_self"); }
+        else if (s.git) goster(s.git);
+      });
+      kutu.appendChild(b);
+    });
+    akis.appendChild(kutu);
+    kaydir();
+  }
+
+  function goster(nodeKey) {
+    const n = NODES[nodeKey] || NODES.ana;
+    const t = yaziyor();
+    setTimeout(() => {
+      t.remove();
+      const mesaj = n.mesajFn ? n.mesajFn() : n.mesaj;
+      (Array.isArray(mesaj) ? mesaj : [mesaj]).forEach(botMesaj);
+      const sec = n.seceneklerFn ? n.seceneklerFn() : (n.secenekler || []);
+      seceneklerYaz(sec.map(s => ({ e: s.e, git: s.git, url: s.url })));
+    }, 380);
+  }
+
+  function cevapla(metin) {
+    // ileride yapay zekâ
+    if (CFG.chatbotAI && CFG.chatbotAI.aktif && CFG.chatbotAI.endpoint) return aiCevap(metin);
+    const t = yaziyor();
+    setTimeout(() => {
+      t.remove();
+      const hedef = eslesme(metin);
+      if (hedef === "fiyat") {
+        botMesaj(`Fiyatlar ürün, ölçü ve renge göre değişiyor. Size <b>net fiyatı</b> WhatsApp'tan hemen iletelim:`);
+        seceneklerYaz([
+          { e: "WhatsApp'a bağlan", url: () => A.wa("Merhaba, bir ürünün fiyatını öğrenmek istiyorum.") },
+          { e: "◀ Ana menü", git: "ana" }
+        ]);
+        return;
+      }
+      if (hedef) { goster(hedef); return; }
+      botMesaj("Bunu tam anlayamadım 🤔 Aşağıdakilerden biriyle devam edebilir ya da WhatsApp'tan bize yazabilirsiniz.");
+      seceneklerYaz([
+        { e: "📐 Nasıl ölçü alınır?", git: "olcu" },
+        { e: "🪟 Perde", git: "perde" }, { e: "🧶 Halı", git: "hali" },
+        { e: "🛏️ Ev tekstili", git: "tekstil" }, { e: "🍽️ Züccaciye", git: "zuccaciye" },
+        { e: "📞 İletişim", git: "iletisim" },
+        { e: "WhatsApp'a yaz", url: () => A.wa("Merhaba, bir sorum var:") }
+      ]);
+    }, 420);
+  }
+
+  function aiCevap(metin) {
+    const t = yaziyor();
+    fetch(CFG.chatbotAI.endpoint, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ mesaj: metin })
+    }).then(r => r.json()).then(d => {
+      t.remove(); botMesaj(esc(d.yanit || "…"));
+    }).catch(() => { t.remove(); cevaplaKuralli(metin); });
+  }
+  function cevaplaKuralli(metin) { const h = eslesme(metin); if (h) goster(h); else goster("ana"); }
+
+  A.chatbotBaslat = function () { if (!document.querySelector(".cb-ac")) mount(); };
+})();

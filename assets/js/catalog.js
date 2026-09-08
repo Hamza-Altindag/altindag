@@ -1,0 +1,420 @@
+/* ============================================================================
+   ALTINDAĞ — KATALOG & ÜRÜN SAYFA MANTIĞI
+   urunler.html · katalog.html · urun.html · favoriler.html
+   ========================================================================== */
+(function () {
+  "use strict";
+  const A = window.ALTINDAG;
+  const CFG = window.ALTINDAG_CONFIG;
+  const esc = A.esc;
+  const V = A.visual;
+  const qs = new URLSearchParams(location.search);
+  const $ = (s, r = document) => r.querySelector(s);
+
+  const kalpSVG = `<svg viewBox="0 0 24 24"><path d="M12 21s-7-4.6-9.5-9C1 9 2.5 5.5 6 5.5c2 0 3.3 1.2 4 2.3.7-1.1 2-2.3 4-2.3 3.5 0 5 3.5 3.5 6.5C19 16.4 12 21 12 21z"/></svg>`;
+
+  /* --- ÜRÜN KARTI ------------------------------------------------- */
+  A.kartHTML = function (u) {
+    const aktif = A.fav.has(u.id) ? " aktif" : "";
+    return `<article class="kart anim-yuksel" data-id="${u.id}">
+      ${u.one ? '<span class="rozet">Öne çıkan</span>' : ""}
+      <button class="fav-btn${aktif}" data-fav="${u.id}" aria-label="İlgilendiklerime ekle" aria-pressed="${!!aktif}">${kalpSVG}</button>
+      <a class="kart-gorsel" href="urun.html?id=${encodeURIComponent(u.id)}">${V.urun(u, u.renkler[0].hex)}</a>
+      <div class="kart-govde">
+        <span class="tur">${esc(u.turAd)}</span>
+        <h3><a href="urun.html?id=${encodeURIComponent(u.id)}">${esc(u.ad)}</a></h3>
+        <p class="not">${esc(u.malzeme)}</p>
+        <div class="kart-renkler">${u.renkler.map(r => `<i style="background:${r.hex}" title="${esc(r.ad)}"></i>`).join("")}</div>
+      </div>
+    </article>`;
+  };
+
+  /* --- kategori vitrini için canlı bir görsel seç -------------- */
+  const KAT_VITRIN = {
+    perde: { id: "perde--fon--kadife-fon", renk: 1 },        // Lacivert kadife fon
+    hali: { id: "hali--kislik--desenli-kislik", renk: 0, scene: true },
+    zuccaciye: { id: "zuccaciye--tencere-tava--granit-tencere-seti", renk: 2 },
+    "ev-tekstil": { id: "ev-tekstil--yatak-ortusu--kadife-yatak-ortusu", renk: 0 }
+  };
+  function katVitrinHTML(k) {
+    const cfg = KAT_VITRIN[k.key];
+    let u = cfg && A.urunBul(cfg.id);
+    if (!u) u = A.urunler.find(x => x.kategori === k.key);
+    const renk = u.renkler[(cfg && cfg.renk) || 0] || u.renkler[0];
+    return V.urun(u, renk.hex, { scene: cfg ? cfg.scene : undefined });
+  }
+
+  function favDinle(kok) {
+    (kok || document).addEventListener("click", (e) => {
+      const b = e.target.closest("[data-fav]");
+      if (!b) return;
+      e.preventDefault();
+      const ekli = A.fav.toggle(b.dataset.fav);
+      b.classList.toggle("aktif", ekli);
+      b.setAttribute("aria-pressed", ekli);
+    });
+  }
+
+  /* =============================================================
+     1) ÜRÜNLER SAYFASI  (4 kategori + öne çıkanlar)
+     ============================================================= */
+  function urunlerSayfasi() {
+    const kutu = $("#urunler-kok"); if (!kutu) return;
+    const katKart = A.kategoriler.map(k => `<a class="kat-kart anim-yuksel" href="katalog.html?kat=${k.key}">
+        ${katVitrinHTML(k)}
+        <span class="ok"><svg viewBox="0 0 24 24" width="18" fill="none" stroke="#fff" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        <div><h3>${esc(k.ad)}</h3><p>${esc(k.kisa)}</p></div>
+      </a>`).join("");
+
+    const oneCikan = A.urunler.filter(u => u.one).slice(0, 8).map(A.kartHTML).join("");
+
+    kutu.innerHTML = `
+      <section class="bolum">
+        <div class="kap">
+          <div class="bolum-bas"><div><span class="etiket">Kategoriler</span><h2>Ne arıyorsunuz?</h2></div>
+          <p>Dört ana dünyada, aradığınız modele birkaç dokunuşla ulaşın.</p></div>
+          <div class="izgara k2">${katKart}</div>
+        </div>
+      </section>
+      <section class="bolum" style="padding-top:0">
+        <div class="kap">
+          <div class="bolum-bas"><div><span class="etiket">Vitrin</span><h2>Öne çıkan modeller</h2></div>
+          <a class="btn hayalet kucuk" href="katalog.html?kat=perde">Tümüne göz at</a></div>
+          <div class="izgara k4">${oneCikan}</div>
+        </div>
+      </section>`;
+    favDinle(kutu);
+    A.animasyonTara();
+  }
+
+  /* =============================================================
+     2) KATALOG SAYFASI  (?kat= , ?tur=)
+     ============================================================= */
+  function katalogSayfasi() {
+    const kok = $("#katalog-kok"); if (!kok) return;
+    const katKey = qs.get("kat");
+    let turKey = qs.get("tur");
+    const kat = A.kategoriler.find(k => k.key === katKey) || A.kategoriler[0];
+    const gecerliTur = kat.turler.find(t => t.key === turKey);
+    if (!gecerliTur) turKey = null;
+
+    document.title = `${kat.ad}${gecerliTur ? " · " + gecerliTur.ad : ""} — ${CFG.marka}`;
+
+    const turBar = `<div class="turler-bar">
+      <a href="katalog.html?kat=${kat.key}" ${!turKey ? 'aria-current="page"' : ""}>Tümü</a>
+      ${kat.turler.map(t => `<a href="katalog.html?kat=${kat.key}&tur=${t.key}" ${turKey === t.key ? 'aria-current="page"' : ""}>${esc(t.ad)}</a>`).join("")}
+    </div>`;
+
+    const liste = A.urunler.filter(u => u.kategori === kat.key && (!turKey || u.tur === turKey));
+    const grid = liste.length
+      ? `<div class="izgara k3">${liste.map(A.kartHTML).join("")}</div>`
+      : `<div class="bos-durum">Bu tür için henüz model eklenmedi.</div>`;
+
+    const aktifTur = gecerliTur;
+    kok.innerHTML = `
+      <section class="ic-bas"><div class="kap">
+        <div class="firca"><a href="urunler.html">Ürünler</a><span>/</span>
+          <a href="katalog.html?kat=${kat.key}">${esc(kat.ad)}</a>
+          ${aktifTur ? `<span>/</span><b>${esc(aktifTur.ad)}</b>` : ""}</div>
+        <h1>${esc(aktifTur ? aktifTur.ad : kat.ad)}</h1>
+        <p style="max-width:60ch;color:var(--murekkep-2)">${esc(aktifTur ? aktifTur.kisa : kat.kisa)}</p>
+      </div></section>
+      <section class="bolum" style="padding-top:18px"><div class="kap">
+        ${turBar}
+        <p style="font-size:.88rem;color:var(--murekkep-2);margin:-14px 0 20px">${liste.length} model listeleniyor · her modelde 5 renk</p>
+        ${grid}
+      </div></section>`;
+    favDinle(kok);
+    A.animasyonTara();
+  }
+
+  /* =============================================================
+     3) ÜRÜN DETAY  (?id=)
+     ============================================================= */
+  function urunSayfasi() {
+    const kok = $("#urun-kok"); if (!kok) return;
+    const u = A.urunBul(qs.get("id"));
+    if (!u) { kok.innerHTML = `<div class="kap bos-durum"><h1>Ürün bulunamadı</h1><p><a class="btn" href="urunler.html">Ürünlere dön</a></p></div>`; return; }
+    document.title = `${u.ad} · ${u.turAd} — ${CFG.marka}`;
+
+    let renkIndex = 0;
+    let odaGorunum = true;
+
+    kok.innerHTML = `
+    <section class="ic-bas"><div class="kap">
+      <div class="firca"><a href="urunler.html">Ürünler</a><span>/</span>
+        <a href="katalog.html?kat=${u.kategori}">${esc(u.kategoriAd)}</a><span>/</span>
+        <a href="katalog.html?kat=${u.kategori}&tur=${u.tur}">${esc(u.turAd)}</a></div>
+    </div></section>
+    <section class="bolum" style="padding-top:16px"><div class="kap urun-duzen">
+      <div>
+        <div class="urun-sahne" id="sahne">${V.urun(u, u.renkler[0].hex)}</div>
+        <div class="sahne-arac" id="sahneArac"></div>
+        <div class="mini-thumbs" id="thumbs">
+          ${u.renkler.map((r, i) => `<button data-ti="${i}" class="${i === 0 ? "aktif" : ""}" title="${esc(r.ad)}">${V.urun(u, r.hex, { scene: false })}</button>`).join("")}
+        </div>
+      </div>
+      <div class="urun-bilgi">
+        <span class="alt-tur">${esc(u.turAd)}</span>
+        <h1>${esc(u.ad)}</h1>
+        <p>${esc(u.aciklama)}</p>
+
+        <div class="renk-sec">
+          <b>Renk seçenekleri (${u.renkler.length})</b>
+          <div class="renk-nokta" id="renkler">
+            ${u.renkler.map((r, i) => `<button data-ri="${i}" class="${i === 0 ? "aktif" : ""}" style="background:${r.hex}" aria-label="${esc(r.ad)}"></button>`).join("")}
+          </div>
+          <div class="renk-adi" id="renkAdi">${esc(u.renkler[0].ad)}</div>
+        </div>
+
+        <h3 style="margin-top:22px">Özellikler</h3>
+        <table class="ozellik-tab"><tbody>
+          ${u.ozellikler.map(o => `<tr><th>${esc(o.etiket)}</th><td>${esc(o.deger)}</td></tr>`).join("")}
+        </tbody></table>
+
+        <div class="bilgi-kutu">
+          <p class="fiyat-not">Fiyatlar ölçü, model ve renge göre değişir. Size özel net fiyatı WhatsApp hattımızdan hemen iletiyoruz.</p>
+          <a class="btn wa" id="bilgiAl" href="#" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" width="18" fill="currentColor"><path d="M12 2a10 10 0 00-8.6 15l-1.3 4.7 4.8-1.3A10 10 0 1012 2zm0 2a8 8 0 11-4.1 14.9l-.3-.2-2.8.8.8-2.7-.2-.3A8 8 0 0112 4z"/></svg>
+            Bu ürün için fiyat bilgisi al
+          </a>
+          <div class="ikili">
+            <a class="btn hayalet kucuk" href="tel:${esc(CFG.iletisim.telefonLink)}">Telefonla ara</a>
+            <button class="btn hayalet kucuk" id="favEkle" data-fav="${u.id}">${A.fav.has(u.id) ? "★ Listemde" : "☆ İlgileniyorum"}</button>
+          </div>
+        </div>
+
+        <div class="olcu-arac" id="olcuArac"></div>
+      </div>
+    </div></section>
+    <section class="bolum" style="padding-top:0"><div class="kap">
+      <div class="bolum-bas"><h2 style="margin:0">Benzer modeller</h2>
+        <a class="btn hayalet kucuk" href="katalog.html?kat=${u.kategori}&tur=${u.tur}">Tüm ${esc(u.turAd)}</a></div>
+      <div class="izgara k4" id="benzer"></div>
+    </div></section>`;
+
+    const sahne = $("#sahne", kok);
+    const renkAdi = $("#renkAdi", kok);
+    const bilgiAl = $("#bilgiAl", kok);
+
+    function ciz() {
+      const r = u.renkler[renkIndex];
+      sahne.innerHTML = V.urun(u, r.hex, { scene: odaGorunum });
+      renkAdi.textContent = r.ad;
+      bilgiAl.href = A.bilgiAlLink(u, r.ad);
+      $$("[data-ri]", kok).forEach(b => b.classList.toggle("aktif", +b.dataset.ri === renkIndex));
+      $$("[data-ti]", kok).forEach(b => b.classList.toggle("aktif", +b.dataset.ti === renkIndex));
+    }
+    const $$ = (s, r) => Array.from(r.querySelectorAll(s));
+
+    kok.addEventListener("click", (e) => {
+      const rb = e.target.closest("[data-ri]"); const tb = e.target.closest("[data-ti]");
+      if (rb) { renkIndex = +rb.dataset.ri; ciz(); }
+      if (tb) { renkIndex = +tb.dataset.ti; ciz(); }
+    });
+
+    // sahne araç çubuğu (oda / yakın görünüm)
+    const arac = $("#sahneArac", kok);
+    if (u.kategori === "perde" || u.kategori === "hali") {
+      arac.innerHTML = `<span class="cip aktif" data-oda="1">${u.kategori === "hali" ? "Oda içinde" : "Oda görünümü"}</span>
+        <span class="cip" data-oda="0">Yakın çekim</span>
+        <span style="font-size:.8rem;color:var(--murekkep-2)">Rengi değiştirdikçe canlı önizlenir</span>`;
+      arac.addEventListener("click", (e) => {
+        const c = e.target.closest("[data-oda]"); if (!c) return;
+        odaGorunum = c.dataset.oda === "1";
+        arac.querySelectorAll(".cip").forEach(x => x.classList.toggle("aktif", x === c));
+        ciz();
+      });
+    }
+
+    // favori butonu (detay)
+    $("#favEkle", kok).addEventListener("click", () => {
+      const ekli = A.fav.toggle(u.id);
+      $("#favEkle", kok).textContent = ekli ? "★ Listemde" : "☆ İlgileniyorum";
+    });
+
+    // ölçü yardımcısı
+    $("#olcuArac", kok).innerHTML = olcuAraci(u);
+    olcuAracBagla(kok, u);
+
+    // benzer
+    const benzer = A.urunler.filter(x => x.tur === u.tur && x.id !== u.id).slice(0, 4);
+    const digerTur = benzer.length < 4 ? A.urunler.filter(x => x.kategori === u.kategori && x.tur !== u.tur).slice(0, 4 - benzer.length) : [];
+    $("#benzer", kok).innerHTML = benzer.concat(digerTur).map(A.kartHTML).join("");
+
+    favDinle(kok);
+    ciz();
+    A.animasyonTara();
+  }
+
+  /* --- ÖLÇÜ & BİLGİ YARDIMCISI -------------------------------- */
+  function olcuAraci(u) {
+    if (u.olcuTipi === "perde") {
+      return `<h4>Ölçü & kumaş yardımcısı</h4>
+      <p style="font-size:.85rem;color:var(--murekkep-2);margin:.2rem 0 .8rem">Yaklaşık değer verir — kesin ölçü için ücretsiz keşif yapıyoruz.</p>
+      <div class="olcu-grid">
+        <label>Pencere eni (cm)<input type="number" id="oEn" min="20" placeholder="ör. 200"></label>
+        <label>Pencere boyu (cm)<input type="number" id="oBoy" min="20" placeholder="ör. 250"></label>
+        <label>Pile sıklığı<select id="oKat">
+          <option value="2">Az (2 kat) — düz görünüm</option>
+          <option value="2.5" selected>Orta (2,5 kat) — dengeli</option>
+          <option value="3">Sık (3 kat) — dolgun</option></select></label>
+        <label>Model<input value="${esc(u.ad)}" readonly></label>
+      </div>
+      <div class="olcu-cikti" id="oCikti">Ölçüleri girin, yaklaşık kumaş miktarını hesaplayalım.</div>
+      <a class="btn wa kucuk" id="oWa" href="#" target="_blank" rel="noopener" style="margin-top:10px">Bu ölçülerle bilgi al</a>`;
+    }
+    if (u.olcuTipi === "hali" || u.olcuTipi === "hazir") {
+      return `<h4>Halı ölçü yardımcısı</h4>
+      <p style="font-size:.85rem;color:var(--murekkep-2);margin:.2rem 0 .8rem">Oda ölçünüze göre uygun standart boyu öneririz.</p>
+      <div class="olcu-grid">
+        <label>Oda / alan eni (cm)<input type="number" id="oEn" min="50" placeholder="ör. 300"></label>
+        <label>Oda / alan boyu (cm)<input type="number" id="oBoy" min="50" placeholder="ör. 400"></label>
+      </div>
+      <div class="olcu-cikti" id="oCikti">Ölçüleri girin, uygun halı boyunu önerelim.</div>
+      <a class="btn wa kucuk" id="oWa" href="#" target="_blank" rel="noopener" style="margin-top:10px">Önerilen boyla bilgi al</a>`;
+    }
+    if (u.olcuTipi === "adet") {
+      return `<h4>Kaç kişilik?</h4>
+      <div class="olcu-grid">
+        <label>Kişi sayısı<input type="number" id="oKisi" min="1" placeholder="ör. 6"></label>
+        <label>&nbsp;<span style="font-size:.8rem;color:var(--murekkep-2)">Sofra + misafir için biraz fazlası önerilir.</span></label>
+      </div>
+      <div class="olcu-cikti" id="oCikti">Kişi sayısını girin, uygun set adedini önerelim.</div>
+      <a class="btn wa kucuk" id="oWa" href="#" target="_blank" rel="noopener" style="margin-top:10px">Bu adetle bilgi al</a>`;
+    }
+    // tekstil
+    return `<h4>Ölçü yardımcısı</h4>
+      <div class="olcu-grid">
+        <label>Kullanım<select id="oYatak">
+          <option value="tek">Tek kişilik</option>
+          <option value="cift" selected>Çift kişilik</option>
+          <option value="diger">Diğer / emin değilim</option></select></label>
+        <label>Adet<input type="number" id="oAdet" min="1" value="1"></label>
+      </div>
+      <div class="olcu-cikti" id="oCikti">Seçiminize göre uygun ölçüyü önerelim.</div>
+      <a class="btn wa kucuk" id="oWa" href="#" target="_blank" rel="noopener" style="margin-top:10px">Bu bilgiyle sor</a>`;
+  }
+
+  function olcuAracBagla(kok, u) {
+    const cikti = $("#oCikti", kok); const wa = $("#oWa", kok);
+    if (!cikti) return;
+    const say = () => {
+      let metin = "", waMsg = `Merhaba, "${u.ad} – ${u.turAd}" için bilgi almak istiyorum.`;
+      if (u.olcuTipi === "perde") {
+        const en = +$("#oEn", kok).value, boy = +$("#oBoy", kok).value, kat = +$("#oKat", kok).value;
+        if (en > 0 && boy > 0) {
+          const kumasEn = Math.ceil(en * kat / 10) / 10 * 1; // metre
+          const mt = (en * kat / 100).toFixed(1);
+          metin = `Yaklaşık <b>${mt} m</b> kumaş gerekir (${en}×${boy} cm, ${String(kat).replace(".", ",")} kat pile). Dikiş, kurşun bant ve montaj dahil fiyatı iletelim.`;
+          waMsg = `Merhaba, "${u.ad}" perdesi için ${en}x${boy} cm ölçü ve ${String(kat).replace(".", ",")} kat pile ile fiyat bilgisi almak istiyorum.`;
+        } else metin = "Ölçüleri girin, yaklaşık kumaş miktarını hesaplayalım.";
+      } else if (u.olcuTipi === "hali" || u.olcuTipi === "hazir") {
+        const en = +$("#oEn", kok).value, boy = +$("#oBoy", kok).value;
+        if (en > 0 && boy > 0) {
+          const boyutlar = [[80, 150], [120, 180], [160, 230], [200, 290], [240, 340]];
+          const hedefE = en - 40, hedefB = boy - 40;
+          let sec = boyutlar[boyutlar.length - 1];
+          for (const b of boyutlar) { if (b[0] >= hedefE * 0.6 && b[0] <= en && b[1] <= boy) sec = b; }
+          metin = `Bu alan için <b>${sec[0]}×${sec[1]} cm</b> halı dengeli durur (kenarlarda ~20 cm zemin kalır). Daha dolu görünüm için bir üst boy da tercih edilebilir.`;
+          waMsg = `Merhaba, ${en}x${boy} cm alan için "${u.ad}" halısını ${sec[0]}x${sec[1]} cm ölçüde düşünüyorum, fiyat bilgisi alabilir miyim?`;
+        } else metin = "Ölçüleri girin, uygun halı boyunu önerelim.";
+      } else if (u.olcuTipi === "adet") {
+        const k = +$("#oKisi", kok).value;
+        if (k > 0) {
+          const set = k <= 6 ? 6 : 12;
+          metin = `<b>${set} parçalı / ${set} kişilik</b> set uygun olur${k > 6 && k <= 12 ? " (kalabalık sofralar için 12'li rahat eder)" : ""}.`;
+          waMsg = `Merhaba, ${k} kişilik kullanım için "${u.ad}" ürününü soruyorum, ${set}'li set fiyatı nedir?`;
+        } else metin = "Kişi sayısını girin, uygun set adedini önerelim.";
+      } else {
+        const y = $("#oYatak", kok).value, adet = +$("#oAdet", kok).value || 1;
+        const olcu = { tek: "tek kişilik (genelde 150×220 / 160×240 cm)", cift: "çift kişilik (genelde 200×220 / 240×260 cm)", diger: "ölçüsü mağazada birlikte belirlenecek" }[y];
+        metin = `${adet} adet, <b>${olcu}</b> öneriyoruz.`;
+        waMsg = `Merhaba, "${u.ad}" ürününden ${adet} adet, ${y === "cift" ? "çift" : y === "tek" ? "tek" : "belirsiz"} kişilik olarak bilgi almak istiyorum.`;
+      }
+      cikti.innerHTML = metin;
+      wa.href = A.wa(waMsg);
+    };
+    kok.querySelectorAll("#olcuArac input, #olcuArac select").forEach(i => i.addEventListener("input", say));
+    say();
+  }
+
+  /* =============================================================
+     4) FAVORİLER SAYFASI
+     ============================================================= */
+  function favoriSayfasi() {
+    const kok = $("#fav-kok"); if (!kok) return;
+    function ciz() {
+      const ids = A.fav.list();
+      const urunler = ids.map(A.urunBul).filter(Boolean);
+      if (!urunler.length) {
+        kok.innerHTML = `<section class="bolum"><div class="kap bos-durum">
+          <h1>İlgilendikleriniz burada birikir</h1>
+          <p>Beğendiğiniz ürünlerdeki ♡ simgesine dokunun; sonra hepsini tek mesajla WhatsApp'tan sorun.</p>
+          <a class="btn" href="urunler.html">Ürünlere göz at</a></div></section>`;
+        return;
+      }
+      const satirlar = urunler.map(u => `${u.ad} – ${u.turAd}`).join("\n• ");
+      const waMsg = `${CFG.bilgiAl.favoriMesajBasi}\n• ${satirlar}`;
+      kok.innerHTML = `<section class="bolum"><div class="kap">
+        <div class="bolum-bas"><div><span class="etiket">Liste</span><h1 style="margin:0">İlgilendiklerim (${urunler.length})</h1></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <a class="btn wa" href="${A.wa(waMsg)}" target="_blank" rel="noopener">Hepsini WhatsApp'tan sor</a>
+          <button class="btn hayalet kucuk" id="favTemizle">Listeyi temizle</button>
+        </div></div>
+        <div class="izgara k3">${urunler.map(A.kartHTML).join("")}</div>
+      </div></section>`;
+      $("#favTemizle", kok).addEventListener("click", () => { A.fav.clear(); ciz(); });
+      A.animasyonTara();
+    }
+    favDinle(kok);
+    window.addEventListener("fav-degisti", ciz);
+    ciz();
+  }
+
+  /* =============================================================
+     0) ANA SAYFA VİTRİNİ
+     ============================================================= */
+  function anaSayfa() {
+    const hg = $("#hero-gorsel");
+    if (hg) {
+      const secim = [
+        { id: "perde--fon--kadife-fon", renk: 2 },
+        { id: "hali--mevsimlik--klasik-mevsimlik", renk: 0, scene: false },
+        { id: "zuccaciye--caydanlik--bakir-gorunumlu-caydanlik", renk: 0 }
+      ];
+      hg.innerHTML = secim.map(s => {
+        const u = A.urunBul(s.id) || A.urunler[0];
+        return `<div class="hg">${V.urun(u, u.renkler[s.renk].hex, { scene: s.scene })}</div>`;
+      }).join("");
+    }
+    const kk = $("#ana-kategoriler");
+    if (kk) {
+      kk.innerHTML = A.kategoriler.map(k => `<a class="kat-kart anim-yuksel" href="katalog.html?kat=${k.key}">
+          ${katVitrinHTML(k)}
+          <span class="ok"><svg viewBox="0 0 24 24" width="18" fill="none" stroke="#fff" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+          <div><h3>${esc(k.ad)}</h3><p>${esc(k.kisa)}</p></div></a>`).join("");
+    }
+    const vk = $("#ana-vitrin");
+    if (vk) {
+      const secim = [];
+      A.kategoriler.forEach(k => {
+        A.urunler.filter(u => u.kategori === k.key && u.one).slice(0, 2).forEach(u => secim.push(u));
+      });
+      vk.innerHTML = secim.map(A.kartHTML).join("");
+      favDinle(vk);
+    }
+    if (kk || vk) A.animasyonTara();
+  }
+
+  /* --- yönlendirme -------------------------------------------- */
+  function init() {
+    anaSayfa();
+    urunlerSayfasi();
+    katalogSayfasi();
+    urunSayfasi();
+    favoriSayfasi();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();

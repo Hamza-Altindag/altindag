@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>İletişim — Altındağ</title>
+<meta name="description" content="Altındağ mağazası iletişim bilgileri: adres, telefon, WhatsApp, çalışma saatleri.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#2b2620">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-sayfa="iletisim">
+<div class="duyuru" id="duyuru" hidden></div>
+<div id="site-ust"></div>
+
+<main>
+  <section class="ic-bas"><div class="kap">
+    <div class="firca"><a href="index.html">Ana Sayfa</a><span>/</span><b>İletişim</b></div>
+    <h1>İletişim</h1>
+    <p style="max-width:56ch;color:var(--murekkep-2)">Fiyat, stok ve ölçü için en hızlı yol WhatsApp.
+    Mağazamıza da bekleriz — kumaşa dokunmak, halıyı yerinde görmek her zaman farklıdır.</p>
+  </div></section>
+
+  <section class="bolum" style="padding-top:20px"><div class="kap">
+    <div class="iletisim-grid">
+      <div class="kutu anim-yuksel">
+        <h2 style="margin-top:0">Bize ulaşın</h2>
+        <dl id="iletisimListe"></dl>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:18px">
+          <a class="btn wa" id="waBtn" href="#" target="_blank" rel="noopener">WhatsApp'tan yaz</a>
+          <a class="btn hayalet kucuk" id="telBtn" href="#">Telefonla ara</a>
+        </div>
+        <div id="sosyalSatir" style="margin-top:14px;display:flex;gap:12px;font-size:.9rem"></div>
+      </div>
+      <div class="anim-yuksel">
+        <div class="harita-cerceve" id="harita">
+          <div>
+            <b>Harita buraya gelecek</b><br>
+            <span style="font-size:.85rem">Google Haritalar'da mağazanızı bulun → "Paylaş" → "Haritayı yerleştir" →
+            kopyaladığınız kodu <code>assets/js/config.js</code> içindeki <code>haritaEmbed</code> alanına yapıştırın.</span>
+          </div>
+        </div>
+        <div class="olcu-arac" style="border-style:solid">
+          <h4>Çalışma saatleri</h4>
+          <dl id="saatListe" style="margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font-size:.92rem"></dl>
+        </div>
+      </div>
+    </div>
+  </div></section>
+
+  <section class="bolum" style="padding-top:0"><div class="kap" style="text-align:center">
+    <span class="etiket">Kararsız mısınız?</span>
+    <h2>Rehber chatbot'a sorun</h2>
+    <p style="max-width:46ch;margin-inline:auto;color:var(--murekkep-2)">Sağ alttaki sohbet, "nasıl ölçü alınır" ve
+    model bulma konusunda size anında yol gösterir.</p>
+  </div></section>
+</main>
+
+<div id="site-alt"></div>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/visuals.js"></script>
+<script src="assets/js/catalog.js"></script>
+<script src="assets/js/chatbot.js"></script>
+<script src="assets/js/app.js"></script>
+<script>
+(function(){
+  var C = window.ALTINDAG_CONFIG, A = window.ALTINDAG;
+
+  function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(m){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m];});}
+
+  var i = C.iletisim;
+  document.getElementById("iletisimListe").innerHTML =
+    '<dt>Telefon</dt><dd><a href="tel:'+esc(i.telefonLink)+'">'+esc(i.telefon)+'</a></dd>'+
+    '<dt>WhatsApp</dt><dd><a href="'+A.wa("Merhaba, bilgi almak istiyorum.")+'" target="_blank" rel="noopener">Sohbet başlat</a></dd>'+
+    '<dt>E-posta</dt><dd><a href="mailto:'+esc(i.eposta)+'">'+esc(i.eposta)+'</a></dd>'+
+    '<dt>Adres</dt><dd>'+esc(i.adres)+'</dd>';
+
+  document.getElementById("waBtn").href = A.wa("Merhaba, Altındağ'a ulaşmak istiyorum.");
+  document.getElementById("telBtn").href = "tel:" + i.telefonLink;
+
+  document.getElementById("saatListe").innerHTML = (i.calismaSaatleri||[]).map(function(s){
+    return '<dt style="color:var(--murekkep-2)">'+esc(s.gun)+'</dt><dd style="margin:0">'+esc(s.saat)+'</dd>';
+  }).join("");
+
+  var sos = C.sosyal||{}, parts=[];
+  [["Instagram",sos.instagram],["Facebook",sos.facebook],["YouTube",sos.youtube],["TikTok",sos.tiktok]].forEach(function(p){
+    if(p[1]) parts.push('<a href="'+esc(p[1])+'" target="_blank" rel="noopener">'+p[0]+'</a>');
+  });
+  document.getElementById("sosyalSatir").innerHTML = parts.join("");
+
+  if (i.haritaEmbed){
+    document.getElementById("harita").innerHTML = '<iframe src="'+esc(i.haritaEmbed)+'" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Konum"></iframe>';
+  }
+})();
+</script>
+</body>
+</html>

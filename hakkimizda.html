@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hakkımızda — Altındağ</title>
+<meta name="description" content="Altındağ mağazası: perde, halı, züccaciye ve ev tekstilinde kalite, doğru ürün ve dürüst fiyat.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#2b2620">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-sayfa="hakkimizda">
+<div class="duyuru" id="duyuru" hidden></div>
+<div id="site-ust"></div>
+
+<main>
+  <section class="ic-bas"><div class="kap">
+    <div class="firca"><a href="index.html">Ana Sayfa</a><span>/</span><b>Hakkımızda</b></div>
+    <h1>Altındağ</h1>
+    <p class="lead" style="max-width:56ch;color:var(--murekkep-2)" id="girisMetin">
+      Evlerin dokusunu tamamlayan ürünleri; kaliteyi, doğru seçimi ve dürüst fiyatı bir araya getirerek sunuyoruz.</p>
+  </div></section>
+
+  <section class="bolum" style="padding-top:24px"><div class="kap">
+    <div class="izgara k2" style="align-items:start">
+      <div class="anim-yuksel">
+        <h2>Hikâyemiz</h2>
+        <p id="hikaye">Altındağ, küçük bir perde ve ev tekstili dükkânı olarak yola çıktı.
+        Yıllar içinde halı, züccaciye ve geniş bir ev tekstili koleksiyonuyla büyüdük;
+        ama değişmeyen tek şey oldu: müşterinin evine giren her ürünün, kendi evimize alacağımız
+        kalitede olması.</p>
+        <p>Bugün aynı anlayışı dijitale taşıyoruz. Bu site bir alışveriş sepeti değil;
+        mağazamızın vitrinini her an, her yerden gezebilmeniz için hazırlanmış bir <b>dijital showroom</b>.
+        Ürünü inceleyin, rengini deneyin, beğendiklerinizi listeleyin — gerisi için bir mesaj yeterli.</p>
+      </div>
+      <div class="anim-yuksel">
+        <div class="serit-ozellik" style="grid-template-columns:1fr">
+          <div><b>Ücretsiz keşif & ölçü</b><p>Perde ve halıda karar vermeden önce yerinde ölçü ve öneri.</p></div>
+          <div><b>Montaj desteği</b><p>Perde montajını biz yapıyoruz; siz sadece beğenin.</p></div>
+          <div><b>Dürüst fiyat</b><p>Fiyatı ölçü ve modele göre net veriyoruz; sürpriz yok.</p></div>
+          <div><b>Çeyiz & hediye</b><p>Nevresim, bornoz ve havlu takımlarında paketleme ve nakış.</p></div>
+        </div>
+      </div>
+    </div>
+  </div></section>
+
+  <section class="bolum" style="background:var(--kagit);border-block:1px solid var(--cizgi)"><div class="kap">
+    <div class="bolum-bas"><div><span class="etiket">Değerlerimiz</span><h2>Neye önem veriyoruz?</h2></div></div>
+    <div class="serit-ozellik">
+      <div class="anim-yuksel"><b>Kalite</b><p>Uzun ömürlü kumaş, sağlam dikiş, gerçek malzeme.</p></div>
+      <div class="anim-yuksel"><b>Doğru ürün</b><p>Odanıza, kullanımınıza ve bütçenize uygun öneri.</p></div>
+      <div class="anim-yuksel"><b>Şeffaflık</b><p>Ne aldığınızı bilin; özellikleri açıkça yazıyoruz.</p></div>
+      <div class="anim-yuksel"><b>Süreklilik</b><p>Satıştan sonra da yanınızdayız.</p></div>
+    </div>
+  </div></section>
+
+  <section class="bolum"><div class="kap" style="text-align:center">
+    <span class="etiket">Başlayalım</span>
+    <h2>Ürün dünyamıza göz atın</h2>
+    <p style="max-width:48ch;margin-inline:auto;color:var(--murekkep-2)">Perde, halı, züccaciye ve ev tekstilinde
+    yüzlerce renk seçeneği sizi bekliyor.</p>
+    <p style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+      <a class="btn" href="urunler.html">Ürünler</a>
+      <a class="btn hayalet" href="iletisim.html">İletişim</a>
+    </p>
+  </div></section>
+</main>
+
+<div id="site-alt"></div>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/visuals.js"></script>
+<script src="assets/js/catalog.js"></script>
+<script src="assets/js/chatbot.js"></script>
+<script src="assets/js/app.js"></script>
+<script>
+(function(){
+  var C = window.ALTINDAG_CONFIG;
+  if (C.kurulusYili){
+    document.getElementById("hikaye").insertAdjacentText("afterbegin", C.kurulusYili + " yılında ");
+  }
+})();
+</script>
+</body>
+</html>
