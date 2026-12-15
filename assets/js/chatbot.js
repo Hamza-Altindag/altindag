@@ -101,7 +101,7 @@
         "📞 <b>İletişim</b>",
         `Telefon: <a href="tel:${esc(CFG.iletisim.telefonLink)}">${esc(CFG.iletisim.telefon)}</a>`,
         `WhatsApp: <a href="${A.wa("Merhaba, bilgi almak istiyorum.")}" target="_blank" rel="noopener">hemen yaz</a>`,
-        `E-posta: <a href="mailto:${esc(CFG.iletisim.eposta)}">${esc(CFG.iletisim.eposta)}</a>`,
+        CFG.iletisim.eposta ? `E-posta: <a href="mailto:${esc(CFG.iletisim.eposta)}">${esc(CFG.iletisim.eposta)}</a>` : "",
         `Adres: ${esc(CFG.iletisim.adres)}`,
         "Çalışma saatleri: " + CFG.iletisim.calismaSaatleri.map(s => `${esc(s.gun)} ${esc(s.saat)}`).join(" · ")
       ],
@@ -237,7 +237,7 @@
     setTimeout(() => {
       t.remove();
       const mesaj = n.mesajFn ? n.mesajFn() : n.mesaj;
-      (Array.isArray(mesaj) ? mesaj : [mesaj]).forEach(botMesaj);
+      (Array.isArray(mesaj) ? mesaj : [mesaj]).filter(Boolean).forEach(botMesaj);
       const sec = n.seceneklerFn ? n.seceneklerFn() : (n.secenekler || []);
       seceneklerYaz(sec.map(s => ({ e: s.e, git: s.git, url: s.url })));
     }, 380);

@@ -120,7 +120,7 @@
     <div><h4>İletişim</h4><ul>
       <li><a href="tel:${esc(CFG.iletisim.telefonLink)}">${esc(CFG.iletisim.telefon)}</a></li>
       <li><a href="${A.wa('Merhaba, bilgi almak istiyorum.')}" target="_blank" rel="noopener">WhatsApp</a></li>
-      <li><a href="mailto:${esc(CFG.iletisim.eposta)}">${esc(CFG.iletisim.eposta)}</a></li>
+      ${CFG.iletisim.eposta ? `<li><a href="mailto:${esc(CFG.iletisim.eposta)}">${esc(CFG.iletisim.eposta)}</a></li>` : ""}
       <li style="opacity:.8">${esc(CFG.iletisim.adres)}</li>
       ${sosLinks}
     </ul></div>

@@ -19,7 +19,8 @@ window.ALTINDAG_CONFIG = {
     // Görünen telefon (tıklayınca arama başlar)
     telefon: "+90 500 000 00 00",
     telefonLink: "+905000000000",
-    eposta: "info@altindagmagaza.com",
+    // Boş bırakılırsa sitede e-posta satırı gösterilmez.
+    eposta: "",
     adres: "Örnek Mah. Çarşı Cad. No: 00, Merkez / İl",
     // Google Haritalar'da "paylaş > yer yerleştir" ile alınan embed linki:
     haritaEmbed: "",
@@ -31,7 +32,7 @@ window.ALTINDAG_CONFIG = {
 
   /* --- Sosyal medya (boş bırakılanlar gizlenir) -------------------------- */
   sosyal: {
-    instagram: "https://instagram.com/",
+    instagram: "",   // örn. "https://instagram.com/magazaadi"
     facebook: "",
     youtube: "",
     tiktok: ""
