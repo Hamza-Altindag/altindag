@@ -94,7 +94,14 @@
     const kok = $("#katalog-kok"); if (!kok) return;
     const katKey = qs.get("kat");
     let turKey = qs.get("tur");
-    const kat = A.kategoriler.find(k => k.key === katKey) || A.kategoriler[0];
+    const bulunan = A.kategoriler.find(k => k.key === katKey);
+    // Adresteki kategori yanlışsa sessizce "Perde"yi göstermek yerine bunu söyle.
+    if (katKey && !bulunan) {
+      document.title = `Kategori bulunamadı — ${CFG.marka}`;
+      kok.innerHTML = `<div class="kap bos-durum"><h1>Kategori bulunamadı</h1><p><a class="btn" href="urunler.html">Ürünlere dön</a></p></div>`;
+      return;
+    }
+    const kat = bulunan || A.kategoriler[0];
     const gecerliTur = kat.turler.find(t => t.key === turKey);
     if (!gecerliTur) turKey = null;
 
