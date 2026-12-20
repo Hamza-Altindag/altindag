@@ -19,7 +19,7 @@
     return `<article class="kart anim-yuksel" data-id="${u.id}">
       ${u.one ? '<span class="rozet">Öne çıkan</span>' : ""}
       <button class="fav-btn${aktif}" data-fav="${u.id}" aria-label="İlgilendiklerime ekle" aria-pressed="${!!aktif}">${kalpSVG}</button>
-      <a class="kart-gorsel" href="urun.html?id=${encodeURIComponent(u.id)}">${V.urun(u, u.renkler[0].hex)}</a>
+      <a class="kart-gorsel" href="urun.html?id=${encodeURIComponent(u.id)}">${V.urun(u, u.renkler[0].hex, { scene: u.one ? true : false })}</a>
       <div class="kart-govde">
         <span class="tur">${esc(u.turAd)}</span>
         <h3><a href="urun.html?id=${encodeURIComponent(u.id)}">${esc(u.ad)}</a></h3>
@@ -155,11 +155,11 @@
     </div></section>
     <section class="bolum" style="padding-top:16px"><div class="kap urun-duzen">
       <div>
-        <div class="urun-sahne" id="sahne">${V.urun(u, u.renkler[0].hex)}</div>
+        <div class="urun-sahne" id="sahne">${V.urun(u, u.renkler[0].hex, { buyuk: true, renkIndex: 0 })}</div>
         <div class="sahne-arac" id="sahneArac"></div>
-        <div class="mini-thumbs" id="thumbs">
-          ${u.renkler.map((r, i) => `<button data-ti="${i}" class="${i === 0 ? "aktif" : ""}" title="${esc(r.ad)}">${V.urun(u, r.hex, { scene: false })}</button>`).join("")}
-        </div>
+        ${V.boyanir(u) || (u.foto && u.foto.length > 1) ? `<div class="mini-thumbs" id="thumbs">
+          ${u.renkler.map((r, i) => `<button type="button" data-ti="${i}" class="${i === 0 ? "aktif" : ""}" title="${esc(r.ad)}" aria-label="${esc(r.ad)}">${V.urun(u, r.hex, { scene: false, renkIndex: i, alt: "" })}</button>`).join("")}
+        </div>` : ""}
       </div>
       <div class="urun-bilgi">
         <span class="alt-tur">${esc(u.turAd)}</span>
@@ -206,7 +206,7 @@
 
     function ciz() {
       const r = u.renkler[renkIndex];
-      sahne.innerHTML = V.urun(u, r.hex, { scene: odaGorunum });
+      sahne.innerHTML = V.urun(u, r.hex, { scene: odaGorunum, buyuk: true, renkIndex });
       renkAdi.textContent = r.ad;
       bilgiAl.href = A.bilgiAlLink(u, r.ad);
       A.fav.renkAyarla(u.id, r.ad);
@@ -217,23 +217,35 @@
 
     kok.addEventListener("click", (e) => {
       const rb = e.target.closest("[data-ri]"); const tb = e.target.closest("[data-ti]");
-      if (rb) { renkIndex = +rb.dataset.ri; ciz(); }
-      if (tb) { renkIndex = +tb.dataset.ti; ciz(); }
+      if (!rb && !tb) return;
+      renkIndex = +(rb || tb).dataset[rb ? "ri" : "ti"];
+      // renk seçilince, rengin görünmesi için renk önizlemeye geç
+      if (V.ikiGorunum(u) && odaGorunum) gorunumSec(false);
+      ciz();
     });
 
-    // sahne araç çubuğu (oda / yakın görünüm)
+    // sahne araç çubuğu: örnek fotoğraf / renk önizleme
     const arac = $("#sahneArac", kok);
-    // yalnız oda sahnesi çizilebilen ürünlerde; diğerlerinde iki seçenek aynı görseli veriyordu
-    if (["tul", "guneslik", "fon"].includes(u.gorsel) || u.kategori === "hali") {
-      arac.innerHTML = `<button type="button" class="cip aktif" data-oda="1" aria-pressed="true">${u.kategori === "hali" ? "Oda içinde" : "Oda görünümü"}</button>
-        <button type="button" class="cip" data-oda="0" aria-pressed="false">Yakın çekim</button>
-        <span style="font-size:.8rem;color:var(--murekkep-2)">Rengi değiştirdikçe canlı önizlenir</span>`;
+    const notStil = `style="font-size:.8rem;color:var(--murekkep-2)"`;
+    function gorunumSec(oda) {
+      odaGorunum = oda;
+      arac.querySelectorAll("[data-oda]").forEach(x => {
+        const secili = (x.dataset.oda === "1") === oda;
+        x.classList.toggle("aktif", secili); x.setAttribute("aria-pressed", secili);
+      });
+    }
+    if (V.ikiGorunum(u)) {
+      arac.innerHTML = `<button type="button" class="cip aktif" data-oda="1" aria-pressed="true">Örnek fotoğraf</button>
+        <button type="button" class="cip" data-oda="0" aria-pressed="false">Renk önizleme</button>
+        <span ${notStil}>Renk seçince kumaş o renkte gösterilir</span>`;
       arac.addEventListener("click", (e) => {
         const c = e.target.closest("[data-oda]"); if (!c) return;
-        odaGorunum = c.dataset.oda === "1";
-        arac.querySelectorAll(".cip").forEach(x => { x.classList.toggle("aktif", x === c); x.setAttribute("aria-pressed", x === c); });
-        ciz();
+        gorunumSec(c.dataset.oda === "1"); ciz();
       });
+    } else if (V.boyanir(u)) {
+      arac.innerHTML = `<span ${notStil}>Renk seçtikçe önizleme değişir</span>`;
+    } else if (!(u.foto && u.foto.length)) {
+      arac.innerHTML = `<span ${notStil}>Fotoğraf temsilidir; tüm renkleri mağazamızda görebilirsiniz.</span>`;
     }
 
     // favori butonu (detay)
