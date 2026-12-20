@@ -402,6 +402,7 @@
      ============================================================= */
   function favoriSayfasi() {
     const kok = $("#fav-kok"); if (!kok) return;
+    let ilce = "";   // liste yeniden çizilince kaybolmasın
     function ciz() {
       const ids = A.fav.list();
       const urunler = ids.map(A.urunBul).filter(Boolean);
@@ -416,15 +417,20 @@
         const renk = A.fav.renk(u.id);
         return `${u.ad} – ${u.turAd}${renk ? " – " + renk : ""}`;
       }).join("\n• ");
-      const waMsg = `${CFG.bilgiAl.favoriMesajBasi}\n• ${satirlar}`;
+      const waMsg = () => `${CFG.bilgiAl.favoriMesajBasi}\n• ${satirlar}` + (ilce ? `\nİlçem: ${ilce}` : "");
       kok.innerHTML = `<section class="bolum"><div class="kap">
         <div class="bolum-bas"><div><span class="etiket">Liste</span><h1 style="margin:0">İlgilendiklerim (${urunler.length})</h1></div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <a class="btn wa" href="${A.wa(waMsg)}" target="_blank" rel="noopener">Hepsini WhatsApp'tan sor</a>
-          <button class="btn hayalet kucuk" id="favTemizle">Listeyi temizle</button>
+        <div class="fav-gonder">
+          <label class="fav-ilce">İlçeniz <span>(isteğe bağlı, mesaja eklenir)</span>
+            <input id="favIlce" maxlength="60" placeholder="Ör. Merkez" value="${esc(ilce)}"></label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <a class="btn wa" id="favWa" href="${A.wa(waMsg())}" target="_blank" rel="noopener">Hepsini WhatsApp'tan sor</a>
+            <button class="btn hayalet kucuk" id="favTemizle">Listeyi temizle</button>
+          </div>
         </div></div>
         <div class="izgara k3">${urunler.map(A.kartHTML).join("")}</div>
       </div></section>`;
+      $("#favIlce", kok).addEventListener("input", (e) => { ilce = e.target.value.trim(); $("#favWa", kok).href = A.wa(waMsg()); });
       $("#favTemizle", kok).addEventListener("click", () => { A.fav.clear(); ciz(); });
       A.animasyonTara();
     }

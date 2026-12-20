@@ -435,3 +435,9 @@ html.js .anim-yuksel.gorunur { opacity: 1; transform: none; }
 .kesif-link { display: inline-block; margin-top: 12px; font-size: .9rem; font-weight: 600; color: var(--altin-koyu); text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 800px) { .kesif-kutu { grid-template-columns: 1fr; } }
 @media (max-width: 420px) { .kesif-form { grid-template-columns: 1fr; } }
+
+/* --- İlgilendiklerim: mesaj gönderme alanı --------------------- */
+.fav-gonder { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+.fav-ilce { font-size: .84rem; display: flex; flex-direction: column; gap: 4px; }
+.fav-ilce span { color: var(--murekkep-2); }
+.fav-ilce input { padding: .55em .8em; border-radius: 8px; border: 1px solid var(--cizgi); background: var(--kagit); font: inherit; color: inherit; width: min(260px, 100%); }

@@ -57,9 +57,10 @@ window.ALTINDAG_CONFIG = {
   /* --- "Bilgi Al" butonu davranışı -------------------------------------- */
   bilgiAl: {
     // Müşteri WhatsApp'a yönlenince otomatik yazılan mesaj şablonu.
-    // {urun} ve {renk} yer tutucuları doldurulur.
+    // {urun} ve {renk} yer tutucuları doldurulur. "web siteniz" ifadesi siteden gelen mesajları ayırır;
+    // silinirse site "web sitenizden yazıyorum" ifadesini kendisi ekler.
     mesajSablonu: "Merhaba, web sitenizdeki \"{urun}\" ürünü ({renk}) hakkında fiyat bilgisi almak istiyorum.",
-    favoriMesajBasi: "Merhaba, sitenizde beğendiğim şu ürünler hakkında bilgi almak istiyorum:"
+    favoriMesajBasi: "Merhaba, web sitenizde beğendiğim şu ürünler hakkında bilgi almak istiyorum:"
   },
 
   /* --- İleride yapay zekâ chatbot için (şimdilik pasif) ----------------- */

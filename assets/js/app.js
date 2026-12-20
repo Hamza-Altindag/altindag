@@ -15,7 +15,16 @@
   A.esc = esc;
   const el = (html) => { const t = document.createElement("template"); t.innerHTML = html.trim(); return t.content.firstElementChild; };
 
+  // Siteden gelen sohbetler sayılabilsin diye her hazır mesajda "web siteniz" geçer;
+  // geçmiyorsa "Merhaba," sonrasına "web sitenizden yazıyorum;" eklenir.
+  A.waIsaret = function (mesaj) {
+    if (!mesaj || /web siteniz/i.test(mesaj)) return mesaj;
+    return /^merhaba,\s*/i.test(mesaj)
+      ? mesaj.replace(/^merhaba,\s*/i, "Merhaba, web sitenizden yazıyorum; ")
+      : "Web sitenizden yazıyorum. " + mesaj;
+  };
   A.wa = function (mesaj) {
+    mesaj = A.waIsaret(mesaj);
     const num = (CFG.iletisim.whatsapp || "").replace(/\D/g, "");
     return "https://wa.me/" + num + (mesaj ? "?text=" + encodeURIComponent(mesaj) : "");
   };
