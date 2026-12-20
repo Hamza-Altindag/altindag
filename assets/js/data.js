@@ -230,7 +230,7 @@
       ikon: "zuccaciye",
       turler: {
         caydanlik: {
-          ad: "Çaydanlık Takımı", olcu: "adet", gorsel: "caydanlik",
+          ad: "Çaydanlık Takımı", olcu: null, gorsel: "caydanlik",
           kisa: "Çelik, emaye ve cam gövdeli çift katlı çaydanlıklar.",
           modeller: [
             mk("Çelik Çaydanlık", "18/10 paslanmaz, ısıya dayanıklı sap", "paslanmaz çelik", "gri", "antrasit", "altin", "siyah", "kar"),
@@ -261,7 +261,7 @@
           ]
         },
         bicak: {
-          ad: "Bıçak Seti", olcu: "adet", gorsel: "bicak",
+          ad: "Bıçak Seti", olcu: null, gorsel: "bicak",
           kisa: "Blok standlı ve set halinde mutfak bıçakları.",
           modeller: [
             mk("Blok Bıçak Seti", "6 parça + ahşap stand", "paslanmaz çelik + ahşap", "kahve", "antrasit", "siyah", "altin", "gri"),
@@ -271,7 +271,7 @@
           ]
         },
         "tencere-tava": {
-          ad: "Tencere & Tava Seti", olcu: "adet", gorsel: "tencere",
+          ad: "Tencere & Tava Seti", olcu: null, gorsel: "tencere",
           kisa: "Granit, döküm ve çelik; indüksiyon uyumlu setler.",
           modeller: [
             mk("Granit Tencere Seti", "7 parça, çizilmez yüzey", "granit kaplı döküm alüminyum", "antrasit", "siyah", "bordo", "kahve", "gri"),
@@ -289,7 +289,7 @@
       ikon: "tekstil",
       turler: {
         havlu: {
-          ad: "Havlu", olcu: "tekstil", gorsel: "havlu",
+          ad: "Havlu", olcu: "secim", gorsel: "havlu",
           kisa: "Yüz, banyo ve el havluları; yumuşak ve emici.",
           modeller: [
             mk("Pamuk Banyo Havlusu", "yoğun ilmek, hızlı kurur", "%100 pamuk 500 gr/m²", "kar", "buz", "gri", "pudra", "petrol"),
@@ -299,7 +299,7 @@
           ]
         },
         "bornoz-takimi": {
-          ad: "Bornoz Takımı", olcu: "tekstil", gorsel: "bornoz",
+          ad: "Bornoz Takımı", olcu: "secim", gorsel: "bornoz",
           kisa: "Kadın-erkek bornoz + havlu içeren hediyelik takımlar.",
           modeller: [
             mk("Kimono Bornoz Takımı", "ince dokuma, hafif", "%100 pamuk dokuma", "kar", "gri", "petrol", "pudra", "vizon"),
@@ -309,7 +309,7 @@
           ]
         },
         "yatak-ortusu": {
-          ad: "Yatak Örtüsü", olcu: "tekstil", gorsel: "ortu",
+          ad: "Yatak Örtüsü", olcu: "yatak", gorsel: "ortu",
           kisa: "Tek parça yatak örtüleri; çift ve tek kişilik.",
           modeller: [
             mk("Kapitone Yatak Örtüsü", "ince elyaf dolgulu, yıkanabilir", "mikrofiber kapitone", "gri", "vizon", "petrol", "pudra", "krem"),
@@ -319,7 +319,7 @@
           ]
         },
         "koltuk-ortusu": {
-          ad: "Koltuk Örtüsü", olcu: "tekstil", gorsel: "ortu",
+          ad: "Koltuk Örtüsü", olcu: "secim", gorsel: "ortu",
           kisa: "Tekli, ikili, üçlü ve köşe koltuklara uyumlu şallar.",
           modeller: [
             mk("Kaydırmaz Koltuk Şalı", "arkası tutuşlu, kaymaz", "pamuk-polyester dokuma", "vizon", "gri", "petrol", "bordo", "krem"),
@@ -329,7 +329,7 @@
           ]
         },
         "hali-ortusu": {
-          ad: "Halı Örtüsü / Yolluk", olcu: "tekstil", gorsel: "yolluk",
+          ad: "Halı Örtüsü / Yolluk", olcu: "secim", gorsel: "yolluk",
           kisa: "Halıyı koruyan ince yolluk ve halı üstü örtüleri.",
           modeller: [
             mk("Kaymaz Yolluk", "istenen boyda kesilir, lastikli taban", "kabartma polyester", "gri", "vizon", "lacivert", "bordo", "krem"),
@@ -339,7 +339,7 @@
           ]
         },
         nevresim: {
-          ad: "Nevresim (Tekli)", olcu: "tekstil", gorsel: "nevresim",
+          ad: "Nevresim (Tekli)", olcu: "yatak", gorsel: "nevresim",
           kisa: "Tek parça nevresim, çarşaf ve yastık kılıfı seçenekleri.",
           modeller: [
             mk("Pamuk Nevresim", "nefes alır, her mevsim", "%100 pamuk ranforce", "kar", "buz", "gri", "pudra", "yesilCay"),
@@ -349,7 +349,7 @@
           ]
         },
         "nevresim-takimi": {
-          ad: "Nevresim Takımı", olcu: "tekstil", gorsel: "nevresim",
+          ad: "Nevresim Takımı", olcu: "yatak", gorsel: "nevresim",
           kisa: "Çift ve tek kişilik komple takımlar (nevresim + çarşaf + kılıf).",
           modeller: [
             mk("Düz Renk Takım", "sade, iki renk kombinli", "pamuk ranforce", "gri", "petrol", "vizon", "pudra", "ormanYesili"),
@@ -360,7 +360,7 @@
           ]
         },
         battaniye: {
-          ad: "Battaniye", olcu: "tekstil", gorsel: "battaniye",
+          ad: "Battaniye", olcu: "yatak", gorsel: "battaniye",
           kisa: "Tv keyfi ve yatak üstü için peluş, pamuk ve tek/çift boy.",
           modeller: [
             mk("Peluş Battaniye", "çift taraflı, tüy bırakmaz", "mikro peluş", "gri", "vizon", "petrol", "pudra", "antrasit"),
@@ -370,7 +370,7 @@
           ]
         },
         yorgan: {
-          ad: "Yorgan", olcu: "tekstil", gorsel: "yorgan",
+          ad: "Yorgan", olcu: "yatak", gorsel: "yorgan",
           kisa: "Yazlık, dört mevsim ve kışlık elyaf/pamuk yorganlar.",
           modeller: [
             mk("Dört Mevsim Yorgan", "orta dolgu, tüm yıl", "silikon elyaf dolgu", "kar", "krem", "gri", "buz", "pudra"),
@@ -474,6 +474,19 @@
     ];
   }
 
+  // Ölçü yardımcısının seçenekleri. "yatak" türlerinde tek/çift kişilik ölçü, "secim" türlerinde liste.
+  const OLCU_SECENEK = {
+    "yatak-ortusu": { tek: "180×240 cm", cift: "240×260 cm" },
+    nevresim: { tek: "160×220 cm", cift: "200×220 cm" },
+    "nevresim-takimi": { tek: "160×220 cm (3 parça)", cift: "200×220 cm (4–6 parça)" },
+    battaniye: { tek: "150×200 cm", cift: "200×220 cm" },
+    yorgan: { tek: "155×215 cm", cift: "195×215 cm" },
+    havlu: { etiket: "Ölçü", liste: ["Yüz havlusu 50×90 cm", "Banyo havlusu 70×140 cm", "Büyük banyo 90×150 cm", "El havlusu 30×50 cm"] },
+    "bornoz-takimi": { etiket: "Beden", liste: ["S", "M", "L", "XL", "Karışık (takım)"] },
+    "koltuk-ortusu": { etiket: "Koltuk", liste: ["Tekli (70×150 cm)", "İkili (180×280 cm)", "Üçlü (210×320 cm)", "Köşe takımı"] },
+    "hali-ortusu": { etiket: "Ölçü", liste: ["80×150 cm", "100×200 cm", "120×180 cm", "Metrajlı yolluk (istenen boyda)"] }
+  };
+
   function aciklamaMetni(katKey, turKey, tur, m) {
     const renkAdlari = m.renkler.map(r => r.ad).join(", ");
     if (katKey === "perde") {
@@ -522,7 +535,8 @@
           turAd: tur.ad,
           uslup: m.uslup,
           malzeme: m.malzeme,
-          olcuTipi: tur.olcu,          // perde | hali | hazir | adet | tekstil
+          olcuTipi: tur.olcu,          // perde | hali | hazir | adet | yatak | secim | null (araç yok)
+          olcuSecenek: OLCU_SECENEK[turKey] || null,
           gorsel: tur.gorsel,          // visuals.js render türü
           renkler: m.renkler,          // [{ad,hex} x5]
           aciklama: aciklamaMetni(katKey, turKey, tur, m),
