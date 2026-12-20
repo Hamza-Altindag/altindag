@@ -37,7 +37,10 @@
     battaniye: { sahne: "battaniye-sahne", doku: "battaniye-doku" },
     yorgan: { sahne: "yorgan", doku: "yorgan" }
   };
-  const tanim = (u) => GORSEL[u.gorsel] || GORSEL.fon;
+  // tüylü halı türlerinde desenli/klasik modeller desenli halı fotoğrafını kullanır
+  const DESENLI = /desen|klasik|göbek|motif|kilim|antik/i;
+  const tanim = (u) => (u.gorsel === "hali-yumusak" && DESENLI.test(`${u.ad} ${u.uslup || ""}`))
+    ? GORSEL["hali-orta"] : (GORSEL[u.gorsel] || GORSEL.fon);
 
   const boyanir = (u) => !(u.foto && u.foto.length) && !!tanim(u).doku;
   // sahne ile doku farklıysa ürün sayfasında "örnek fotoğraf / renk önizleme" seçimi anlamlıdır
