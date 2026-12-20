@@ -9,7 +9,10 @@
   --murekkep: #2b2620;
   --murekkep-2: #5c5245;
   --altin: #b8893b;
-  --altin-koyu: #93691f;
+  --altin-koyu: #8a6420;
+  /* yazılı butonlar: beyaz yazıyla en az 4,5:1 kontrast */
+  --buton: #8a6420;
+  --buton-yazi: #fff;
   --toprak: #a9603f;
   --cizgi: #e6ddcd;
   --golge: 0 10px 30px -12px rgba(60, 45, 25, .28);
@@ -29,6 +32,8 @@
     --murekkep-2: #b7ac97;
     --altin: #d8ab5c;
     --altin-koyu: #e7c07a;
+    --buton: #d8ab5c;
+    --buton-yazi: #1c1a17;
     --toprak: #d08a63;
     --cizgi: #38332c;
     --golge: 0 10px 30px -12px rgba(0, 0, 0, .55);
@@ -60,7 +65,7 @@ p { margin: 0 0 1em; }
 
 /* --- Butonlar ------------------------------------------------------------ */
 .btn {
-  --bg: var(--altin); --fg: #fff;
+  --bg: var(--buton); --fg: var(--buton-yazi);
   display: inline-flex; align-items: center; gap: .5em;
   padding: .8em 1.4em; border-radius: 999px; border: 1px solid transparent;
   background: var(--bg); color: var(--fg); font: inherit; font-weight: 600;
@@ -71,7 +76,7 @@ p { margin: 0 0 1em; }
 .btn:active { transform: translateY(0); }
 .btn.hayalet { background: transparent; color: var(--murekkep); border-color: var(--cizgi); box-shadow: none; }
 .btn.hayalet:hover { border-color: var(--altin); color: var(--altin-koyu); }
-.btn.wa { --bg: #1faa55; }
+.btn.wa { --bg: #157a3c; --fg: #fff; }
 .btn.kucuk { padding: .55em 1em; font-size: .9rem; }
 
 /* --- Duyuru şeridi (kesintisiz kayan) --------------------------------- */
@@ -240,6 +245,7 @@ p { margin: 0 0 1em; }
 
 /* --- Tür sekmeleri / filtre ---------------------------------- */
 .turler-bar { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0 30px; }
+button.cip { font-family: inherit; color: inherit; }
 .turler-bar a, .cip {
   padding: .5em 1em; border-radius: 999px; border: 1px solid var(--cizgi); background: var(--kagit);
   font-size: .9rem; font-weight: 500; cursor: pointer; transition: .15s;
@@ -320,9 +326,9 @@ p { margin: 0 0 1em; }
 .cb-mesaj { max-width: 84%; padding: 10px 13px; border-radius: 14px; font-size: .92rem; animation: cbin .25s ease; }
 @keyframes cbin { from { opacity: 0; transform: translateY(6px); } }
 .cb-mesaj.bot { background: var(--kagit); border: 1px solid var(--cizgi); border-bottom-left-radius: 4px; align-self: flex-start; }
-.cb-mesaj.ben { background: var(--altin); color: #fff; border-bottom-right-radius: 4px; align-self: flex-end; }
+.cb-mesaj.ben { background: var(--buton); color: var(--buton-yazi); border-bottom-right-radius: 4px; align-self: flex-end; }
 .cb-mesaj a { color: var(--altin-koyu); font-weight: 600; text-decoration: underline; }
-.cb-mesaj.ben a { color: #fff; }
+.cb-mesaj.ben a { color: inherit; }
 .cb-secenekler { display: flex; flex-direction: column; gap: 6px; margin-top: 2px; }
 .cb-secenekler button {
   text-align: left; padding: .65em .9em; border-radius: 12px; border: 1px solid var(--cizgi);

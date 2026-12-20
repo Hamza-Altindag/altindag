@@ -487,10 +487,18 @@
     "hali-ortusu": { etiket: "Ölçü", liste: ["80×150 cm", "100×200 cm", "120×180 cm", "Metrajlı yolluk (istenen boyda)"] }
   };
 
+  // "-dır" ekini son ünlüye ve son harfe göre çekimler: perde → perdedir, halı → halıdır
+  function dirEki(kelime) {
+    const sonUnlu = (kelime.match(/[aeıioöuü](?=[^aeıioöuü]*$)/) || ["e"])[0];
+    const unlu = { a: "ı", ı: "ı", e: "i", i: "i", o: "u", u: "u", ö: "ü", ü: "ü" }[sonUnlu];
+    const sert = /[fstkçşhp]$/.test(kelime);
+    return kelime + (sert ? "t" : "d") + unlu + "r";
+  }
+
   function aciklamaMetni(katKey, turKey, tur, m) {
     const renkAdlari = m.renkler.map(r => r.ad).join(", ");
     if (katKey === "perde") {
-      return `${m.ad}, ${m.malzeme} kullanılarak üretilmiş ${m.uslup} bir ${tur.ad.toLowerCase()}dır. ` +
+      return `${m.ad}, ${m.malzeme} kullanılarak üretilmiş ${m.uslup} bir ${dirEki(tur.ad.toLocaleLowerCase("tr"))}. ` +
         `Pencerenizin ölçüsüne (en ve boy) göre dikilir; pile sıklığı ve model detayları isteğinize göre ayarlanır. ` +
         `${renkAdlari} renk seçenekleriyle mevcuttur. Mağazamızda kumaşa dokunabilir, ışıkta rengini görebilir ve ücretsiz keşif isteyebilirsiniz.`;
     }
