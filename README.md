@@ -9,14 +9,14 @@ dijitalleştirmek.
 
 ![Ana sayfa](docs/ekran-goruntuleri/ana-sayfa.png)
 
-| Ürün detayı (renk deneme, oda görünümü) | Katalog | Mobil |
+| Ürün detayı (renk önizleme) | Katalog | Mobil |
 | --- | --- | --- |
 | ![Ürün detayı](docs/ekran-goruntuleri/urun-detay.png) | ![Katalog](docs/ekran-goruntuleri/katalog.png) | ![Mobil](docs/ekran-goruntuleri/mobil.jpg) |
 
 ## Özellikler
 
-- **4 kategori, 26 ürün türü, 111 model** — her model 5 renkte, kodla üretilen SVG görsellerle
-- **Renk deneme ve oda görünümü** — seçilen renk ürüne ve örnek oda sahnesine anında uygulanır
+- **4 kategori, 26 ürün türü, 111 model** — her model 5 renkte
+- **Fotoğraf ve renk önizleme** — her türün örnek fotoğrafı; kumaş, halı ve tekstilde seçilen renk kumaş dokusuna anında uygulanır
 - **İlgilendiklerim** — beğenilen ürünler tarayıcıda saklanır, tek mesajla WhatsApp'tan sorulur
 - **Ölçü yardımcısı** — perde, halı, takım ve tekstil için ölçü/adet önerisi
 - **Sohbet rehberi** — kural tabanlı, ileride yapay zekâ servisine bağlanabilecek şekilde ayrık
@@ -63,10 +63,16 @@ mk("Model Adı", "tarz açıklaması", "malzeme", "renk1", "renk2", "renk3", "re
 
 Renk anahtarları dosyanın başındaki `P` paletinde tanımlıdır (yenisini oraya ekleyin).
 
-## Gerçek fotoğraf ekleme
+## Fotoğraflar
 
-Bir modele `foto: ["assets/img/xxx.jpg", ...]` alanı ekleyin; site o modelde
-otomatik olarak SVG yerine fotoğrafı gösterir.
+Şu anki fotoğraflar temsilidir (Unsplash Lisansı; kaynak listesi:
+`assets/img/urunler/KAYNAKLAR.md`) ve sitede "Temsili görsel" notuyla gösterilir.
+Her fotoğrafın iki boyutu vardır: `ad.jpg` (1600 px, ürün sayfası) ve `ad-k.jpg` (640 px, kartlar).
+
+**Mağazanın kendi fotoğrafını eklemek:** fotoğrafları `assets/img/` altına koyun ve
+modele renk sırasıyla `foto: ["assets/img/xxx-bordo.jpg", "assets/img/xxx-lacivert.jpg", ...]`
+alanını ekleyin. O model artık temsili fotoğraf yerine bunları gösterir ve renk
+seçildikçe fotoğraf değişir.
 
 ## Dosya yapısı
 
@@ -76,10 +82,11 @@ altindag/
 │   favoriler.html, hakkimizda.html, iletisim.html, 404.html
 ├── assets/
 │   ├── css/style.css
+│   ├── img/urunler/      → ürün ve kumaş fotoğrafları, KAYNAKLAR.md
 │   └── js/
 │       ├── config.js    → mağaza bilgileri (tek düzenleme noktası)
 │       ├── data.js      → ürün kataloğu
-│       ├── visuals.js   → SVG ürün görselleri ve oda sahnesi
+│       ├── visuals.js   → ürün fotoğrafları ve renk önizleme
 │       ├── catalog.js   → katalog, ürün sayfası, ölçü yardımcısı
 │       ├── chatbot.js   → sohbet rehberi
 │       └── app.js       → menü, altbilgi, favoriler

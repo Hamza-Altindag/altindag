@@ -195,8 +195,8 @@ p { margin: 0 0 1em; }
 }
 .kart:hover { transform: translateY(-5px); box-shadow: var(--golge); border-color: color-mix(in srgb, var(--altin) 40%, var(--cizgi)); }
 .kart-gorsel { position: relative; aspect-ratio: 4/3; overflow: hidden; background: var(--kum); }
-.kart-gorsel .av, .kart-gorsel .av-img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s ease; }
-.kart:hover .kart-gorsel .av, .kart:hover .kart-gorsel .av-img { transform: scale(1.05); }
+.kart-gorsel .av { transition: transform .5s ease; }
+.kart:hover .kart-gorsel .av { transform: scale(1.05); }
 .kart-govde { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
 .kart-govde .tur { font-size: .74rem; letter-spacing: 1.5px; text-transform: uppercase; color: var(--altin-koyu); font-weight: 600; }
 .kart-govde h3 { margin: 0; font-size: 1.05rem; }
@@ -218,9 +218,18 @@ p { margin: 0 0 1em; }
 .fav-btn.aktif svg { fill: var(--toprak); stroke: var(--toprak); }
 .fav-btn.aktif { border-color: var(--toprak); }
 
-/* parıltı animasyonu (görsel üstünde) */
-.kart:hover .av-shine, .urun-sahne:hover .av-shine { animation: parilti 1.1s ease forwards; }
-@keyframes parilti { 0% { opacity: 0; transform: translateX(0); } 15% { opacity: .9; } 100% { opacity: 0; transform: translateX(620px); } }
+/* --- Ürün fotoğrafları ------------------------------------------ */
+.av { position: relative; display: block; width: 100%; height: 100%; overflow: hidden; background: var(--kum); }
+.av img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* renk önizleme: gri tona çevrilen doku, seçilen rengin üstünde çarpma karışımıyla boyanır */
+.av-boya { background: var(--renk); isolation: isolate; }
+.av-boya img { filter: grayscale(1) brightness(1.45) contrast(.95); mix-blend-mode: multiply; }
+.av-not {
+  display: none; position: absolute; right: 8px; bottom: 8px; z-index: 1; pointer-events: none;
+  font-size: .68rem; line-height: 1; padding: .35em .6em; border-radius: 999px;
+  background: rgba(20, 15, 10, .55); color: #fff;
+}
+.kart-gorsel .av-not, .urun-sahne .av-not { display: block; }
 
 /* --- Kategori büyük kartları ------------------------------------ */
 .kat-kart { position: relative; border-radius: var(--r); overflow: hidden; min-height: 240px; display: flex; align-items: end; padding: 22px; color: #fff; isolation: isolate; }
@@ -262,7 +271,7 @@ button.cip { font-family: inherit; color: inherit; }
   position: relative; border-radius: var(--r); overflow: hidden; border: 1px solid var(--cizgi);
   aspect-ratio: 4/3; background: var(--kum); box-shadow: var(--golge-yumusak);
 }
-.urun-sahne .av, .urun-sahne .av-img { width: 100%; height: 100%; object-fit: cover; }
+.urun-sahne .av { width: 100%; height: 100%; }
 .sahne-arac { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; align-items: center; }
 .sahne-arac .cip { font-size: .82rem; }
 .mini-thumbs { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }

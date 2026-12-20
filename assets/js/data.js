@@ -4,8 +4,9 @@
    Katalog burada tanımlanır ve sayfa açılışında window.ALTINDAG.urunler
    dizisine "genişletilir" (her model + açıklama + özellik listesi + renkler).
 
-   Gerçek fotoğraf eklemek istediğinizde: bir modele  foto: ["yol1.jpg", ...]
-   alanı ekleyin; visuals.js otomatik olarak SVG yerine fotoğrafı kullanır.
+   Mağazanın kendi fotoğrafını eklemek için modele  foto: ["assets/img/...", ...]
+   alanı ekleyin (renk sırasıyla, her renk için bir fotoğraf); visuals.js temsili
+   fotoğraf yerine bunları kullanır.
    ========================================================================== */
 
 (function () {
