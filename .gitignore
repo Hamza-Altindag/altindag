@@ -15,3 +15,11 @@ out/
 *.log
 .DS_Store
 Thumbs.db
+
+# Yerel çalışma kayıtları: onaylar, görev ve taslak dosyaları GitHub'a gitmez
+belgeler/ONAYLAR.md
+belgeler/**/antigravity_taslaklar/
+**/agy_gorev.md
+belgeler/foto_adaylari.json
+CLAUDE.md
+.claude/
