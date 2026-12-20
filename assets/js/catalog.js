@@ -198,7 +198,12 @@
       <div class="bolum-bas"><h2 style="margin:0">Benzer modeller</h2>
         <a class="btn hayalet kucuk" href="katalog.html?kat=${u.kategori}&tur=${u.tur}">Tüm ${esc(u.turAd)}</a></div>
       <div class="izgara k4" id="benzer"></div>
-    </div></section>`;
+    </div></section>
+    <div class="mobil-cta">
+      <a class="btn wa" id="ctaWa" href="#" target="_blank" rel="noopener">${A.waIkon} WhatsApp'tan fiyat al</a>
+      <a class="btn hayalet" href="tel:${esc(CFG.iletisim.telefonLink)}">Ara</a>
+    </div>`;
+    document.body.classList.add("cta-var");
 
     const sahne = $("#sahne", kok);
     const renkAdi = $("#renkAdi", kok);
@@ -208,7 +213,8 @@
       const r = u.renkler[renkIndex];
       sahne.innerHTML = V.urun(u, r.hex, { scene: odaGorunum, buyuk: true, renkIndex });
       renkAdi.textContent = r.ad;
-      bilgiAl.href = A.bilgiAlLink(u, r.ad);
+      bilgiAl.href = $("#ctaWa", kok).href = A.bilgiAlLink(u, r.ad);
+      A.yardimMesaji = A.bilgiAlMesaj(u, r.ad);
       A.fav.renkAyarla(u.id, r.ad);
       $$("[data-ri]", kok).forEach(b => b.classList.toggle("aktif", +b.dataset.ri === renkIndex));
       $$("[data-ti]", kok).forEach(b => b.classList.toggle("aktif", +b.dataset.ti === renkIndex));

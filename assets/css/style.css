@@ -104,6 +104,9 @@ p { margin: 0 0 1em; }
 .ana-nav a { padding: .6rem .9rem; border-radius: 999px; font-weight: 500; font-size: .96rem; position: relative; transition: color .15s, background .15s; }
 .ana-nav a:hover { color: var(--altin-koyu); background: color-mix(in srgb, var(--altin) 12%, transparent); }
 .ana-nav a[aria-current="page"] { color: var(--altin-koyu); }
+.ana-nav a.btn, .ana-nav a.btn:hover { color: var(--fg); background: var(--bg); }
+/* telefonda menüyü açmadan WhatsApp */
+.ust-wa { display: none; }
 
 /* menü altı açılır */
 .nav-grup { position: relative; }
@@ -134,6 +137,14 @@ p { margin: 0 0 1em; }
   }
   .ana-nav.acik { visibility: visible; opacity: 1; transform: translateY(0); }
   .ana-nav a { padding: .9rem .5rem; border-bottom: 1px solid var(--cizgi); border-radius: 0; }
+  .nav-grup > a { display: block; } /* ayırıcı çizgi tam genişlikte */
+  .ana-nav a.btn { margin: 14px 0 0 !important; padding: .8rem 1rem; border: 0; border-radius: 999px; justify-content: center; }
+  .ust-wa {
+    display: inline-flex; margin-left: auto; width: 44px; height: 44px; border-radius: 10px;
+    align-items: center; justify-content: center; background: #157a3c; color: #fff;
+  }
+  .ust-wa svg { width: 22px; height: 22px; }
+  .ust-wa + .menu-ac { margin-left: 0; }
   .nav-panel {
     position: static; transform: none; box-shadow: none; border: 0; min-width: 0;
     padding: 4px 0 10px 12px; grid-template-columns: 1fr 1fr; background: transparent;
@@ -389,4 +400,20 @@ html.js .anim-yuksel.gorunur { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) {
   * { animation-duration: .001ms !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
   html.js .anim-yuksel { opacity: 1 !important; transform: none !important; }
+}
+
+/* --- Telefonda sabit eylem çubuğu (ürün sayfası) ------------- */
+.mobil-cta { display: none; }
+@media (max-width: 760px) {
+  .mobil-cta {
+    display: flex; gap: 8px; position: fixed; left: 0; right: 0; bottom: 0; z-index: 70;
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); /* iPhone alt çubuğu için pay */
+    background: var(--kagit); border-top: 1px solid var(--cizgi);
+    box-shadow: 0 -10px 24px -18px rgba(40, 30, 15, .45);
+  }
+  .mobil-cta .btn { justify-content: center; box-shadow: none; }
+  .mobil-cta .btn.wa { flex: 1; }
+  body.cta-var { padding-bottom: calc(84px + env(safe-area-inset-bottom)); } /* çubuk içeriği örtmesin */
+  body.cta-var .cb-ac { bottom: calc(90px + env(safe-area-inset-bottom)); }   /* balon çubuğun üstünde */
+  body.cta-var .cb-pencere { bottom: calc(160px + env(safe-area-inset-bottom)); height: min(560px, calc(100dvh - 220px)); }
 }
