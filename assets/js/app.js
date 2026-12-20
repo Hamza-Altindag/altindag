@@ -26,15 +26,26 @@
 
   /* --- FAVORİLER ---------------------------------------------------- */
   const FKEY = "altindag_favoriler";
+  // Kayıt biçimi: [{ id, renk }]. Eski sürüm yalnız id dizisi tutuyordu; okurken dönüştürülür.
   const fav = A.fav = {
-    list() { try { return JSON.parse(localStorage.getItem(FKEY) || "[]"); } catch (e) { return []; } },
+    kayitlar() {
+      let a;
+      try { a = JSON.parse(localStorage.getItem(FKEY) || "[]"); } catch (e) { a = []; }
+      return Array.isArray(a) ? a.map(x => typeof x === "string" ? { id: x, renk: null } : x).filter(x => x && x.id) : [];
+    },
+    list() { return this.kayitlar().map(x => x.id); },
+    renk(id) { const k = this.kayitlar().find(x => x.id === id); return k ? k.renk : null; },
     _save(a) { try { localStorage.setItem(FKEY, JSON.stringify(a)); } catch (e) {} window.dispatchEvent(new CustomEvent("fav-degisti")); },
     has(id) { return this.list().indexOf(id) > -1; },
-    count() { return this.list().length; },
-    toggle(id) {
-      const a = this.list(); const i = a.indexOf(id);
-      if (i > -1) a.splice(i, 1); else a.push(id);
+    count() { return this.kayitlar().length; },
+    toggle(id, renk) {
+      const a = this.kayitlar(); const i = a.findIndex(x => x.id === id);
+      if (i > -1) a.splice(i, 1); else a.push({ id, renk: renk || null });
       this._save(a); return i === -1;
+    },
+    renkAyarla(id, renk) {
+      const a = this.kayitlar(); const k = a.find(x => x.id === id);
+      if (k && k.renk !== renk) { k.renk = renk; this._save(a); }
     },
     clear() { this._save([]); }
   };

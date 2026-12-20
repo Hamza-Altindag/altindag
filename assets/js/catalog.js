@@ -187,7 +187,7 @@
           </a>
           <div class="ikili">
             <a class="btn hayalet kucuk" href="tel:${esc(CFG.iletisim.telefonLink)}">Telefonla ara</a>
-            <button class="btn hayalet kucuk" id="favEkle" data-fav="${u.id}">${A.fav.has(u.id) ? "★ Listemde" : "☆ İlgileniyorum"}</button>
+            <button class="btn hayalet kucuk" id="favEkle" aria-pressed="${A.fav.has(u.id)}">${A.fav.has(u.id) ? "★ Listemde" : "☆ İlgileniyorum"}</button>
           </div>
         </div>
 
@@ -209,6 +209,7 @@
       sahne.innerHTML = V.urun(u, r.hex, { scene: odaGorunum });
       renkAdi.textContent = r.ad;
       bilgiAl.href = A.bilgiAlLink(u, r.ad);
+      A.fav.renkAyarla(u.id, r.ad);
       $$("[data-ri]", kok).forEach(b => b.classList.toggle("aktif", +b.dataset.ri === renkIndex));
       $$("[data-ti]", kok).forEach(b => b.classList.toggle("aktif", +b.dataset.ti === renkIndex));
     }
@@ -235,9 +236,11 @@
     }
 
     // favori butonu (detay)
-    $("#favEkle", kok).addEventListener("click", () => {
-      const ekli = A.fav.toggle(u.id);
-      $("#favEkle", kok).textContent = ekli ? "★ Listemde" : "☆ İlgileniyorum";
+    const favBtn = $("#favEkle", kok);
+    favBtn.addEventListener("click", () => {
+      const ekli = A.fav.toggle(u.id, u.renkler[renkIndex].ad);
+      favBtn.textContent = ekli ? "★ Listemde" : "☆ İlgileniyorum";
+      favBtn.setAttribute("aria-pressed", ekli);
     });
 
     // ölçü yardımcısı
@@ -361,7 +364,10 @@
           <a class="btn" href="urunler.html">Ürünlere göz at</a></div></section>`;
         return;
       }
-      const satirlar = urunler.map(u => `${u.ad} – ${u.turAd}`).join("\n• ");
+      const satirlar = urunler.map(u => {
+        const renk = A.fav.renk(u.id);
+        return `${u.ad} – ${u.turAd}${renk ? " – " + renk : ""}`;
+      }).join("\n• ");
       const waMsg = `${CFG.bilgiAl.favoriMesajBasi}\n• ${satirlar}`;
       kok.innerHTML = `<section class="bolum"><div class="kap">
         <div class="bolum-bas"><div><span class="etiket">Liste</span><h1 style="margin:0">İlgilendiklerim (${urunler.length})</h1></div>
