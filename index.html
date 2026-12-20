@@ -32,7 +32,7 @@
         renkleri anında deneyin, beğendiklerinizi listeleyip fiyatını WhatsApp'tan öğrenin.</p>
         <div class="cta anim-yuksel">
           <a class="btn" href="urunler.html">Ürünleri keşfet</a>
-          <a class="btn hayalet" href="hakkimizda.html">Hakkımızda</a>
+          <a class="btn hayalet" id="heroKesif" href="iletisim.html#kesif">Ücretsiz keşif iste</a>
         </div>
         <div class="hero-sayac anim-yuksel">
           <div><b>4</b><span>kategori</span></div>
@@ -71,7 +71,7 @@
         <div class="anim-yuksel"><b>1 · İnceleyin</b><p>Kategoriden türe inin, modeli açın, 5 rengi anında deneyin.</p></div>
         <div class="anim-yuksel"><b>2 · Listeleyin</b><p>Beğendiklerinizi ♡ ile "İlgilendiklerim" listesine ekleyin.</p></div>
         <div class="anim-yuksel"><b>3 · Sorun</b><p>Tek dokunuşla WhatsApp'tan ölçü ve net fiyat bilgisi alın.</p></div>
-        <div class="anim-yuksel"><b>+ Ücretsiz keşif</b><p>Kararsızsanız adresinize gelip ölçü ve öneri sunuyoruz.</p></div>
+        <div class="anim-yuksel" id="kesifKart"><b>+ Ücretsiz keşif</b><p>Kararsızsanız adresinize gelip ölçü ve öneri sunuyoruz. <a class="kesif-link" href="iletisim.html#kesif">Keşif iste →</a></p></div>
       </div>
     </div>
   </section>
@@ -99,7 +99,13 @@
 <script>
   (function(){
     var w = document.getElementById("heroWa");
-    if (w) w.href = window.ALTINDAG.wa("Merhaba, Altındağ ürünleri hakkında bilgi almak istiyorum.");
+    if (w) w.href = window.ALTINDAG.wa("Merhaba, web sitenizden yazıyorum; Altındağ ürünleri hakkında bilgi almak istiyorum.");
+    // keşif hizmeti kapalıysa ikinci buton Hakkımızda'ya döner, keşif kartı gizlenir
+    var k = window.ALTINDAG_CONFIG.kesif;
+    if (!(k && k.aktif)) {
+      var b = document.getElementById("heroKesif"); b.href = "hakkimizda.html"; b.textContent = "Hakkımızda";
+      document.getElementById("kesifKart").hidden = true;
+    }
   })();
 </script>
 </body>

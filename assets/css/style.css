@@ -43,6 +43,8 @@
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
+/* bağlantıyla gelinen bölüm sabit başlığın altında kalmasın */
+[id] { scroll-margin-top: 84px; }
 body {
   margin: 0;
   font-family: var(--sans);
@@ -318,7 +320,7 @@ button.cip { font-family: inherit; color: inherit; }
 .olcu-arac h4 { margin: 0 0 10px; }
 .olcu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .olcu-grid label { font-size: .82rem; display: flex; flex-direction: column; gap: 4px; }
-.olcu-grid input, .olcu-grid select { width: 100%; min-width: 0; padding: .6em; border-radius: 8px; border: 1px solid var(--cizgi); background: var(--kum); font: inherit; color: inherit; }
+.olcu-grid input, .olcu-grid select, .olcu-grid textarea { width: 100%; min-width: 0; padding: .6em; border-radius: 8px; border: 1px solid var(--cizgi); background: var(--kum); font: inherit; color: inherit; }
 .olcu-cikti { margin-top: 12px; font-size: .92rem; background: var(--kum); border-radius: 10px; padding: 12px; }
 .olcu-cikti b { color: var(--altin-koyu); }
 
@@ -417,3 +419,19 @@ html.js .anim-yuksel.gorunur { opacity: 1; transform: none; }
   body.cta-var .cb-ac { bottom: calc(90px + env(safe-area-inset-bottom)); }   /* balon çubuğun üstünde */
   body.cta-var .cb-pencere { bottom: calc(160px + env(safe-area-inset-bottom)); height: min(560px, calc(100dvh - 220px)); }
 }
+
+/* --- Ücretsiz keşif formu (iletisim.html#kesif) --------------- */
+.kesif-kutu {
+  display: grid; grid-template-columns: .9fr 1.1fr; gap: clamp(20px, 4vw, 44px); align-items: start;
+  background: var(--kagit); border: 1px solid var(--cizgi); border-radius: var(--r); padding: clamp(20px, 4vw, 34px);
+}
+.kesif-kutu > * { min-width: 0; }
+.kesif-kutu h2 { margin-top: 0; }
+.kesif-not { font-size: .84rem; color: var(--murekkep-2); }
+.kesif-form .tam { grid-column: 1 / -1; }
+.kesif-form textarea { resize: vertical; }
+.kesif-form .btn { justify-content: center; }
+.kesif-form .kesif-not { margin: 0; }
+.kesif-link { display: inline-block; margin-top: 12px; font-size: .9rem; font-weight: 600; color: var(--altin-koyu); text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 800px) { .kesif-kutu { grid-template-columns: 1fr; } }
+@media (max-width: 420px) { .kesif-form { grid-template-columns: 1fr; } }

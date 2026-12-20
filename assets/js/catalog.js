@@ -189,6 +189,8 @@
             <a class="btn hayalet kucuk" href="tel:${esc(CFG.iletisim.telefonLink)}">Telefonla ara</a>
             <button class="btn hayalet kucuk" id="favEkle" aria-pressed="${A.fav.has(u.id)}">${A.fav.has(u.id) ? "★ Listemde" : "☆ İlgileniyorum"}</button>
           </div>
+          ${CFG.kesif && CFG.kesif.aktif && (u.kategori === "perde" || u.kategori === "hali")
+            ? `<a class="kesif-link" href="iletisim.html#kesif">Evinize gelip ölçelim: ücretsiz keşif iste →</a>` : ""}
         </div>
 
         <div class="olcu-arac" id="olcuArac"></div>

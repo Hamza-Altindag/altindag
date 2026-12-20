@@ -11,6 +11,7 @@
   const A = window.ALTINDAG;
   const CFG = window.ALTINDAG_CONFIG;
   const esc = A.esc;
+  const kesifVar = () => !!(CFG.kesif && CFG.kesif.aktif);
 
   /* --- akış düğümleri ------------------------------------------------ */
   const NODES = {
@@ -43,11 +44,13 @@
         "2) <b>Boy:</b> Kornişten istediğiniz bitiş noktasına (pervaz altı, radyatör üstü ya da yere kadar) ölçün.",
         "3) <b>Pile payı:</b> Dolgun görünüm için eni <b>2–3 kat</b> alınır. Biz hesaplıyoruz, siz sadece pencere ölçüsünü söyleyin.",
         "İpucu: Ürün sayfalarındaki <i>“Ölçü & kumaş yardımcısı”</i> kutusuna ölçüyü girip yaklaşık kumaş miktarını görebilirsiniz.",
-        "Emin değilseniz <b>ücretsiz keşif</b> yapıyoruz."
+        kesifVar() ? "Emin değilseniz <b>ücretsiz keşif</b> yapıyoruz: evinize gelip ölçüyoruz." : ""
       ],
-      secenekler: [
+      seceneklerFn: () => [
         { e: "Perde modellerine git", git: "perde" },
-        { e: "WhatsApp'tan keşif iste", url: () => A.wa("Merhaba, perde için ücretsiz keşif/ölçü randevusu almak istiyorum.") },
+        kesifVar()
+          ? { e: "Ücretsiz keşif iste", url: () => "iletisim.html#kesif" }
+          : { e: "WhatsApp'tan sor", url: () => A.wa("Merhaba, web sitenizden yazıyorum; perde ölçüsü konusunda yardım istiyorum.") },
         { e: "◀ Ana menü", git: "ana" }
       ]
     },
