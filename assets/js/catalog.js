@@ -69,7 +69,7 @@
     const oneCikan = A.urunler.filter(u => u.one).slice(0, 8).map(A.kartHTML).join("");
 
     kutu.innerHTML = `
-      <section class="bolum">
+      <section class="bolum" id="kategoriler">
         <div class="kap">
           <div class="bolum-bas"><div><span class="etiket">Kategoriler</span><h2>Ne arıyorsunuz?</h2></div>
           <p>Dört ana dünyada, aradığınız modele birkaç dokunuşla ulaşın.</p></div>
@@ -79,7 +79,7 @@
       <section class="bolum" style="padding-top:0">
         <div class="kap">
           <div class="bolum-bas"><div><span class="etiket">Vitrin</span><h2>Öne çıkan modeller</h2></div>
-          <a class="btn hayalet kucuk" href="katalog.html?kat=perde">Tümüne göz at</a></div>
+          <a class="btn hayalet kucuk" href="#kategoriler">Tüm kategoriler</a></div>
           <div class="izgara k4">${oneCikan}</div>
         </div>
       </section>`;
@@ -223,14 +223,15 @@
 
     // sahne araç çubuğu (oda / yakın görünüm)
     const arac = $("#sahneArac", kok);
-    if (u.kategori === "perde" || u.kategori === "hali") {
-      arac.innerHTML = `<span class="cip aktif" data-oda="1">${u.kategori === "hali" ? "Oda içinde" : "Oda görünümü"}</span>
-        <span class="cip" data-oda="0">Yakın çekim</span>
+    // yalnız oda sahnesi çizilebilen ürünlerde; diğerlerinde iki seçenek aynı görseli veriyordu
+    if (["tul", "guneslik", "fon"].includes(u.gorsel) || u.kategori === "hali") {
+      arac.innerHTML = `<button type="button" class="cip aktif" data-oda="1" aria-pressed="true">${u.kategori === "hali" ? "Oda içinde" : "Oda görünümü"}</button>
+        <button type="button" class="cip" data-oda="0" aria-pressed="false">Yakın çekim</button>
         <span style="font-size:.8rem;color:var(--murekkep-2)">Rengi değiştirdikçe canlı önizlenir</span>`;
       arac.addEventListener("click", (e) => {
         const c = e.target.closest("[data-oda]"); if (!c) return;
         odaGorunum = c.dataset.oda === "1";
-        arac.querySelectorAll(".cip").forEach(x => x.classList.toggle("aktif", x === c));
+        arac.querySelectorAll(".cip").forEach(x => { x.classList.toggle("aktif", x === c); x.setAttribute("aria-pressed", x === c); });
         ciz();
       });
     }
