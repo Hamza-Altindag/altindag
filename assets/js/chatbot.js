@@ -128,20 +128,29 @@
   /* --- anahtar kelime eşleştirme --------------------------------- */
   function eslesme(metin) {
     const t = metin.toLocaleLowerCase("tr");
-    const har = (arr) => arr.some(w => t.includes(w));
+    // Kelime içinde değil kelime başında ara: "telefon" içindeki "fon" perdeye gitmesin.
+    // Türkçe harflerde \b çalışmadığı için metin kelimelere bölünüyor.
+    const kelimeler = t.split(/[^a-zçğıöşü0-9]+/).filter(Boolean);
+    const har = (arr) => arr.some(w => w.includes(" ")
+      ? t.includes(w)
+      : kelimeler.some(k => k.startsWith(w)));
+    // "hali" Türkçe karaktersiz yazılan halı; "halinde" ile çakışmasın diye yalnız tam kelime
+    const tam = (arr) => arr.some(w => kelimeler.includes(w));
+
+    // Önce niyet: ürün adı geçse bile soru fiyat ya da iletişimse ona cevap ver.
+    if (har(["fiyat", "kaç para", "kac para", "ücret", "ucret", "kaça", "kaca"])) return "fiyat";
+    if (har(["iletişim", "iletisim", "adres", "telefon", "numara", "nerede", "konum", "açık mı", "acik mi", "açıksınız", "aciksiniz", "kaçta", "kacta", "saat", "whatsapp"])) return "iletisim";
     if (har(["ölçü", "olcu", "nasıl ölç", "kaç metre", "ebat"])) {
       if (har(["perde", "tül", "tul", "fon", "zebra", "stor"])) return "olcu_perde";
-      if (har(["halı", "hali"])) return "olcu_hali";
+      if (har(["halı"]) || tam(["hali"])) return "olcu_hali";
       if (har(["nevresim", "yatak", "örtü", "ortu", "havlu"])) return "olcu_tekstil";
       return "olcu";
     }
     if (har(["perde", "tül", "tul", "güneşlik", "guneslik", "fon", "zebra", "stor", "cam balkon", "cambalkon", "rustik"])) return "perde";
-    if (har(["halı", "hali", "kilim", "yolluk", "shaggy"])) return "hali";
+    if (har(["halı", "kilim", "yolluk", "shaggy"]) || tam(["hali", "halilar"])) return "hali";
     if (har(["havlu", "bornoz", "nevresim", "battaniye", "yorgan", "yatak örtü", "koltuk örtü", "pike"])) return "tekstil";
     if (har(["çaydanlık", "caydanlik", "bardak", "fincan", "bıçak", "bicak", "tencere", "tava", "züccaciye", "zuccaciye"])) return "zuccaciye";
     if (har(["hakkında", "hakkinda", "kimsiniz", "mağaza", "magaza", "ne zaman kur"])) return "hakkinda";
-    if (har(["iletişim", "iletisim", "adres", "telefon", "nerede", "konum", "saat", "açık mı", "acik mi", "whatsapp"])) return "iletisim";
-    if (har(["fiyat", "kaç para", "kac para", "ücret", "ucret", "kaça"])) return "fiyat";
     if (har(["merhaba", "selam", "iyi günler", "kolay gelsin"])) return "ana";
     return null;
   }

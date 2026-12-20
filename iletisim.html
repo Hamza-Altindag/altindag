@@ -42,13 +42,8 @@
         <div id="sosyalSatir" style="margin-top:14px;display:flex;gap:12px;font-size:.9rem"></div>
       </div>
       <div class="anim-yuksel">
-        <div class="harita-cerceve" id="harita">
-          <div>
-            <b>Harita buraya gelecek</b><br>
-            <span style="font-size:.85rem">Google Haritalar'da mağazanızı bulun → "Paylaş" → "Haritayı yerleştir" →
-            kopyaladığınız kodu <code>assets/js/config.js</code> içindeki <code>haritaEmbed</code> alanına yapıştırın.</span>
-          </div>
-        </div>
+        <!-- harita config.js → iletisim.haritaEmbed doluysa gösterilir -->
+        <div class="harita-cerceve" id="harita" hidden></div>
         <div class="olcu-arac" style="border-style:solid">
           <h4>Çalışma saatleri</h4>
           <dl id="saatListe" style="margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font-size:.92rem"></dl>
@@ -99,7 +94,9 @@
   document.getElementById("sosyalSatir").innerHTML = parts.join("");
 
   if (i.haritaEmbed){
-    document.getElementById("harita").innerHTML = '<iframe src="'+esc(i.haritaEmbed)+'" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Konum"></iframe>';
+    var harita = document.getElementById("harita");
+    harita.innerHTML = '<iframe src="'+esc(i.haritaEmbed)+'" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Konum"></iframe>';
+    harita.hidden = false;
   }
 })();
 </script>

@@ -9,7 +9,10 @@
   --murekkep: #2b2620;
   --murekkep-2: #5c5245;
   --altin: #b8893b;
-  --altin-koyu: #93691f;
+  --altin-koyu: #8a6420;
+  /* yazılı butonlar: beyaz yazıyla en az 4,5:1 kontrast */
+  --buton: #8a6420;
+  --buton-yazi: #fff;
   --toprak: #a9603f;
   --cizgi: #e6ddcd;
   --golge: 0 10px 30px -12px rgba(60, 45, 25, .28);
@@ -29,6 +32,8 @@
     --murekkep-2: #b7ac97;
     --altin: #d8ab5c;
     --altin-koyu: #e7c07a;
+    --buton: #d8ab5c;
+    --buton-yazi: #1c1a17;
     --toprak: #d08a63;
     --cizgi: #38332c;
     --golge: 0 10px 30px -12px rgba(0, 0, 0, .55);
@@ -60,7 +65,7 @@ p { margin: 0 0 1em; }
 
 /* --- Butonlar ------------------------------------------------------------ */
 .btn {
-  --bg: var(--altin); --fg: #fff;
+  --bg: var(--buton); --fg: var(--buton-yazi);
   display: inline-flex; align-items: center; gap: .5em;
   padding: .8em 1.4em; border-radius: 999px; border: 1px solid transparent;
   background: var(--bg); color: var(--fg); font: inherit; font-weight: 600;
@@ -71,7 +76,7 @@ p { margin: 0 0 1em; }
 .btn:active { transform: translateY(0); }
 .btn.hayalet { background: transparent; color: var(--murekkep); border-color: var(--cizgi); box-shadow: none; }
 .btn.hayalet:hover { border-color: var(--altin); color: var(--altin-koyu); }
-.btn.wa { --bg: #1faa55; }
+.btn.wa { --bg: #157a3c; --fg: #fff; }
 .btn.kucuk { padding: .55em 1em; font-size: .9rem; }
 
 /* --- Duyuru şeridi (kesintisiz kayan) --------------------------------- */
@@ -240,6 +245,7 @@ p { margin: 0 0 1em; }
 
 /* --- Tür sekmeleri / filtre ---------------------------------- */
 .turler-bar { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0 30px; }
+button.cip { font-family: inherit; color: inherit; }
 .turler-bar a, .cip {
   padding: .5em 1em; border-radius: 999px; border: 1px solid var(--cizgi); background: var(--kagit);
   font-size: .9rem; font-weight: 500; cursor: pointer; transition: .15s;
@@ -250,6 +256,8 @@ p { margin: 0 0 1em; }
 /* --- Ürün detay ---------------------------------------------- */
 .urun-duzen { display: grid; grid-template-columns: 1.15fr 1fr; gap: clamp(20px, 4vw, 48px); align-items: start; }
 @media (max-width: 900px) { .urun-duzen { grid-template-columns: 1fr; } }
+/* grid öğelerinin varsayılan min-width:auto değeri sütunu içeriğe göre genişletip sayfayı taşırıyordu */
+.urun-duzen > * { min-width: 0; }
 .urun-sahne {
   position: relative; border-radius: var(--r); overflow: hidden; border: 1px solid var(--cizgi);
   aspect-ratio: 4/3; background: var(--kum); box-shadow: var(--golge-yumusak);
@@ -290,7 +298,7 @@ p { margin: 0 0 1em; }
 .olcu-arac h4 { margin: 0 0 10px; }
 .olcu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .olcu-grid label { font-size: .82rem; display: flex; flex-direction: column; gap: 4px; }
-.olcu-grid input, .olcu-grid select { padding: .6em; border-radius: 8px; border: 1px solid var(--cizgi); background: var(--kum); font: inherit; color: inherit; }
+.olcu-grid input, .olcu-grid select { width: 100%; min-width: 0; padding: .6em; border-radius: 8px; border: 1px solid var(--cizgi); background: var(--kum); font: inherit; color: inherit; }
 .olcu-cikti { margin-top: 12px; font-size: .92rem; background: var(--kum); border-radius: 10px; padding: 12px; }
 .olcu-cikti b { color: var(--altin-koyu); }
 
@@ -318,9 +326,9 @@ p { margin: 0 0 1em; }
 .cb-mesaj { max-width: 84%; padding: 10px 13px; border-radius: 14px; font-size: .92rem; animation: cbin .25s ease; }
 @keyframes cbin { from { opacity: 0; transform: translateY(6px); } }
 .cb-mesaj.bot { background: var(--kagit); border: 1px solid var(--cizgi); border-bottom-left-radius: 4px; align-self: flex-start; }
-.cb-mesaj.ben { background: var(--altin); color: #fff; border-bottom-right-radius: 4px; align-self: flex-end; }
+.cb-mesaj.ben { background: var(--buton); color: var(--buton-yazi); border-bottom-right-radius: 4px; align-self: flex-end; }
 .cb-mesaj a { color: var(--altin-koyu); font-weight: 600; text-decoration: underline; }
-.cb-mesaj.ben a { color: #fff; }
+.cb-mesaj.ben a { color: inherit; }
 .cb-secenekler { display: flex; flex-direction: column; gap: 6px; margin-top: 2px; }
 .cb-secenekler button {
   text-align: left; padding: .65em .9em; border-radius: 12px; border: 1px solid var(--cizgi);
@@ -339,13 +347,13 @@ p { margin: 0 0 1em; }
 /* --- Footer ---------------------------------------------------- */
 .alt { background: var(--murekkep); color: color-mix(in srgb, var(--kum) 78%, transparent); margin-top: 60px; }
 .alt a:hover { color: var(--altin-koyu); }
-.alt-ic { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1.2fr; gap: 30px; padding: 50px 0 30px; }
+.alt-ic { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1.2fr; gap: 30px; padding-block: 50px 30px; }
 @media (max-width: 820px) { .alt-ic { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 460px) { .alt-ic { grid-template-columns: 1fr; } }
 .alt h4 { color: var(--kum); font-size: .95rem; letter-spacing: 1px; text-transform: uppercase; font-family: var(--sans); }
 .alt ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: .9rem; }
 .alt .logo { color: var(--kum); margin-bottom: .5rem; }
-.alt-serit { border-top: 1px solid rgba(255, 255, 255, .12); padding: 16px 0; font-size: .8rem; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.alt-serit { border-top: 1px solid rgba(255, 255, 255, .12); padding-block: 16px; font-size: .8rem; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 
 /* --- Yardımcı bölümler --------------------------------------- */
 .serit-ozellik { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }

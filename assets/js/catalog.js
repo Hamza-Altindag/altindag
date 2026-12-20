@@ -69,7 +69,7 @@
     const oneCikan = A.urunler.filter(u => u.one).slice(0, 8).map(A.kartHTML).join("");
 
     kutu.innerHTML = `
-      <section class="bolum">
+      <section class="bolum" id="kategoriler">
         <div class="kap">
           <div class="bolum-bas"><div><span class="etiket">Kategoriler</span><h2>Ne arıyorsunuz?</h2></div>
           <p>Dört ana dünyada, aradığınız modele birkaç dokunuşla ulaşın.</p></div>
@@ -79,7 +79,7 @@
       <section class="bolum" style="padding-top:0">
         <div class="kap">
           <div class="bolum-bas"><div><span class="etiket">Vitrin</span><h2>Öne çıkan modeller</h2></div>
-          <a class="btn hayalet kucuk" href="katalog.html?kat=perde">Tümüne göz at</a></div>
+          <a class="btn hayalet kucuk" href="#kategoriler">Tüm kategoriler</a></div>
           <div class="izgara k4">${oneCikan}</div>
         </div>
       </section>`;
@@ -187,7 +187,7 @@
           </a>
           <div class="ikili">
             <a class="btn hayalet kucuk" href="tel:${esc(CFG.iletisim.telefonLink)}">Telefonla ara</a>
-            <button class="btn hayalet kucuk" id="favEkle" data-fav="${u.id}">${A.fav.has(u.id) ? "★ Listemde" : "☆ İlgileniyorum"}</button>
+            <button class="btn hayalet kucuk" id="favEkle" aria-pressed="${A.fav.has(u.id)}">${A.fav.has(u.id) ? "★ Listemde" : "☆ İlgileniyorum"}</button>
           </div>
         </div>
 
@@ -209,6 +209,7 @@
       sahne.innerHTML = V.urun(u, r.hex, { scene: odaGorunum });
       renkAdi.textContent = r.ad;
       bilgiAl.href = A.bilgiAlLink(u, r.ad);
+      A.fav.renkAyarla(u.id, r.ad);
       $$("[data-ri]", kok).forEach(b => b.classList.toggle("aktif", +b.dataset.ri === renkIndex));
       $$("[data-ti]", kok).forEach(b => b.classList.toggle("aktif", +b.dataset.ti === renkIndex));
     }
@@ -222,26 +223,31 @@
 
     // sahne araç çubuğu (oda / yakın görünüm)
     const arac = $("#sahneArac", kok);
-    if (u.kategori === "perde" || u.kategori === "hali") {
-      arac.innerHTML = `<span class="cip aktif" data-oda="1">${u.kategori === "hali" ? "Oda içinde" : "Oda görünümü"}</span>
-        <span class="cip" data-oda="0">Yakın çekim</span>
+    // yalnız oda sahnesi çizilebilen ürünlerde; diğerlerinde iki seçenek aynı görseli veriyordu
+    if (["tul", "guneslik", "fon"].includes(u.gorsel) || u.kategori === "hali") {
+      arac.innerHTML = `<button type="button" class="cip aktif" data-oda="1" aria-pressed="true">${u.kategori === "hali" ? "Oda içinde" : "Oda görünümü"}</button>
+        <button type="button" class="cip" data-oda="0" aria-pressed="false">Yakın çekim</button>
         <span style="font-size:.8rem;color:var(--murekkep-2)">Rengi değiştirdikçe canlı önizlenir</span>`;
       arac.addEventListener("click", (e) => {
         const c = e.target.closest("[data-oda]"); if (!c) return;
         odaGorunum = c.dataset.oda === "1";
-        arac.querySelectorAll(".cip").forEach(x => x.classList.toggle("aktif", x === c));
+        arac.querySelectorAll(".cip").forEach(x => { x.classList.toggle("aktif", x === c); x.setAttribute("aria-pressed", x === c); });
         ciz();
       });
     }
 
     // favori butonu (detay)
-    $("#favEkle", kok).addEventListener("click", () => {
-      const ekli = A.fav.toggle(u.id);
-      $("#favEkle", kok).textContent = ekli ? "★ Listemde" : "☆ İlgileniyorum";
+    const favBtn = $("#favEkle", kok);
+    favBtn.addEventListener("click", () => {
+      const ekli = A.fav.toggle(u.id, u.renkler[renkIndex].ad);
+      favBtn.textContent = ekli ? "★ Listemde" : "☆ İlgileniyorum";
+      favBtn.setAttribute("aria-pressed", ekli);
     });
 
     // ölçü yardımcısı
-    $("#olcuArac", kok).innerHTML = olcuAraci(u);
+    const olcuKutu = $("#olcuArac", kok);
+    olcuKutu.innerHTML = olcuAraci(u);
+    olcuKutu.hidden = !olcuKutu.innerHTML;
     olcuAracBagla(kok, u);
 
     // benzer
@@ -285,22 +291,34 @@
       return `<h4>Kaç kişilik?</h4>
       <div class="olcu-grid">
         <label>Kişi sayısı<input type="number" id="oKisi" min="1" placeholder="ör. 6"></label>
-        <label>&nbsp;<span style="font-size:.8rem;color:var(--murekkep-2)">Sofra + misafir için biraz fazlası önerilir.</span></label>
+        <label>&nbsp;<span style="font-size:.8rem;color:var(--murekkep-2)">Takımlar 6'lı satılır.</span></label>
       </div>
-      <div class="olcu-cikti" id="oCikti">Kişi sayısını girin, uygun set adedini önerelim.</div>
+      <div class="olcu-cikti" id="oCikti">Kişi sayısını girin, kaç takım gerektiğini hesaplayalım.</div>
       <a class="btn wa kucuk" id="oWa" href="#" target="_blank" rel="noopener" style="margin-top:10px">Bu adetle bilgi al</a>`;
     }
-    // tekstil
-    return `<h4>Ölçü yardımcısı</h4>
+    if (u.olcuTipi === "yatak") {
+      return `<h4>Ölçü yardımcısı</h4>
       <div class="olcu-grid">
-        <label>Kullanım<select id="oYatak">
+        <label>Yatak<select id="oYatak">
           <option value="tek">Tek kişilik</option>
           <option value="cift" selected>Çift kişilik</option>
-          <option value="diger">Diğer / emin değilim</option></select></label>
+          <option value="diger">Emin değilim</option></select></label>
         <label>Adet<input type="number" id="oAdet" min="1" value="1"></label>
       </div>
       <div class="olcu-cikti" id="oCikti">Seçiminize göre uygun ölçüyü önerelim.</div>
       <a class="btn wa kucuk" id="oWa" href="#" target="_blank" rel="noopener" style="margin-top:10px">Bu bilgiyle sor</a>`;
+    }
+    if (u.olcuTipi === "secim" && u.olcuSecenek) {
+      const s = u.olcuSecenek;
+      return `<h4>Ölçü yardımcısı</h4>
+      <div class="olcu-grid">
+        <label>${esc(s.etiket)}<select id="oSecim">${s.liste.map(x => `<option>${esc(x)}</option>`).join("")}</select></label>
+        <label>Adet<input type="number" id="oAdet" min="1" value="1"></label>
+      </div>
+      <div class="olcu-cikti" id="oCikti">Seçiminizi yapın, mesajınızı hazırlayalım.</div>
+      <a class="btn wa kucuk" id="oWa" href="#" target="_blank" rel="noopener" style="margin-top:10px">Bu bilgiyle sor</a>`;
+    }
+    return "";
   }
 
   function olcuAracBagla(kok, u) {
@@ -311,8 +329,7 @@
       if (u.olcuTipi === "perde") {
         const en = +$("#oEn", kok).value, boy = +$("#oBoy", kok).value, kat = +$("#oKat", kok).value;
         if (en > 0 && boy > 0) {
-          const kumasEn = Math.ceil(en * kat / 10) / 10 * 1; // metre
-          const mt = (en * kat / 100).toFixed(1);
+          const mt = (en * kat / 100).toLocaleString("tr-TR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
           metin = `Yaklaşık <b>${mt} m</b> kumaş gerekir (${en}×${boy} cm, ${String(kat).replace(".", ",")} kat pile). Dikiş, kurşun bant ve montaj dahil fiyatı iletelim.`;
           waMsg = `Merhaba, "${u.ad}" perdesi için ${en}x${boy} cm ölçü ve ${String(kat).replace(".", ",")} kat pile ile fiyat bilgisi almak istiyorum.`;
         } else metin = "Ölçüleri girin, yaklaşık kumaş miktarını hesaplayalım.";
@@ -320,24 +337,38 @@
         const en = +$("#oEn", kok).value, boy = +$("#oBoy", kok).value;
         if (en > 0 && boy > 0) {
           const boyutlar = [[80, 150], [120, 180], [160, 230], [200, 290], [240, 340]];
-          const hedefE = en - 40, hedefB = boy - 40;
-          let sec = boyutlar[boyutlar.length - 1];
-          for (const b of boyutlar) { if (b[0] >= hedefE * 0.6 && b[0] <= en && b[1] <= boy) sec = b; }
-          metin = `Bu alan için <b>${sec[0]}×${sec[1]} cm</b> halı dengeli durur (kenarlarda ~20 cm zemin kalır). Daha dolu görünüm için bir üst boy da tercih edilebilir.`;
-          waMsg = `Merhaba, ${en}x${boy} cm alan için "${u.ad}" halısını ${sec[0]}x${sec[1]} cm ölçüde düşünüyorum, fiyat bilgisi alabilir miyim?`;
+          // kısa kenar halının enine, uzun kenar boyuna karşılık gelir; her kenarda en az 20 cm zemin kalsın
+          const kisa = Math.min(en, boy), uzun = Math.max(en, boy);
+          const uygun = boyutlar.filter(([e, b]) => e <= kisa - 40 && b <= uzun - 40);
+          if (!uygun.length) {
+            metin = "Bu alan standart halı boylarından küçük; yolluk ya da özel ölçü öneririz.";
+            waMsg = `Merhaba, ${en}x${boy} cm alan için "${u.ad}" halısını özel ölçüde düşünüyorum, fiyat bilgisi alabilir miyim?`;
+          } else {
+            const sec = uygun[uygun.length - 1];
+            const pay = Math.min(kisa - sec[0], uzun - sec[1]) / 2;
+            metin = `Bu alan için <b>${sec[0]}×${sec[1]} cm</b> halı dengeli durur (kenarlarda en az ~${Math.floor(pay)} cm zemin kalır).`;
+            waMsg = `Merhaba, ${en}x${boy} cm alan için "${u.ad}" halısını ${sec[0]}x${sec[1]} cm ölçüde düşünüyorum, fiyat bilgisi alabilir miyim?`;
+          }
         } else metin = "Ölçüleri girin, uygun halı boyunu önerelim.";
       } else if (u.olcuTipi === "adet") {
         const k = +$("#oKisi", kok).value;
         if (k > 0) {
-          const set = k <= 6 ? 6 : 12;
-          metin = `<b>${set} parçalı / ${set} kişilik</b> set uygun olur${k > 6 && k <= 12 ? " (kalabalık sofralar için 12'li rahat eder)" : ""}.`;
-          waMsg = `Merhaba, ${k} kişilik kullanım için "${u.ad}" ürününü soruyorum, ${set}'li set fiyatı nedir?`;
-        } else metin = "Kişi sayısını girin, uygun set adedini önerelim.";
-      } else {
+          const takim = Math.ceil(k / 6);
+          metin = takim === 1
+            ? `<b>1 adet 6'lı takım</b> yeterli olur.`
+            : `<b>${takim} adet 6'lı takım</b> (${takim * 6} kişilik) uygun olur.`;
+          waMsg = `Merhaba, ${k} kişilik kullanım için "${u.ad}" ürününden ${takim} adet 6'lı takım düşünüyorum, fiyat bilgisi alabilir miyim?`;
+        } else metin = "Kişi sayısını girin, kaç takım gerektiğini hesaplayalım.";
+      } else if (u.olcuTipi === "yatak") {
         const y = $("#oYatak", kok).value, adet = +$("#oAdet", kok).value || 1;
-        const olcu = { tek: "tek kişilik (genelde 150×220 / 160×240 cm)", cift: "çift kişilik (genelde 200×220 / 240×260 cm)", diger: "ölçüsü mağazada birlikte belirlenecek" }[y];
+        const s = u.olcuSecenek || {};
+        const olcu = y === "diger" ? "ölçüsü mağazada birlikte belirlenecek" : `${y === "tek" ? "tek" : "çift"} kişilik (${s[y]})`;
         metin = `${adet} adet, <b>${olcu}</b> öneriyoruz.`;
-        waMsg = `Merhaba, "${u.ad}" ürününden ${adet} adet, ${y === "cift" ? "çift" : y === "tek" ? "tek" : "belirsiz"} kişilik olarak bilgi almak istiyorum.`;
+        waMsg = `Merhaba, "${u.ad}" ürününden ${adet} adet${y === "diger" ? "" : ", " + olcu} olarak bilgi almak istiyorum.`;
+      } else {
+        const secim = $("#oSecim", kok).value, adet = +$("#oAdet", kok).value || 1;
+        metin = `${adet} adet, <b>${esc(secim)}</b>.`;
+        waMsg = `Merhaba, "${u.ad}" ürününden ${adet} adet, ${secim} olarak bilgi almak istiyorum.`;
       }
       cikti.innerHTML = metin;
       wa.href = A.wa(waMsg);
@@ -361,7 +392,10 @@
           <a class="btn" href="urunler.html">Ürünlere göz at</a></div></section>`;
         return;
       }
-      const satirlar = urunler.map(u => `${u.ad} – ${u.turAd}`).join("\n• ");
+      const satirlar = urunler.map(u => {
+        const renk = A.fav.renk(u.id);
+        return `${u.ad} – ${u.turAd}${renk ? " – " + renk : ""}`;
+      }).join("\n• ");
       const waMsg = `${CFG.bilgiAl.favoriMesajBasi}\n• ${satirlar}`;
       kok.innerHTML = `<section class="bolum"><div class="kap">
         <div class="bolum-bas"><div><span class="etiket">Liste</span><h1 style="margin:0">İlgilendiklerim (${urunler.length})</h1></div>
