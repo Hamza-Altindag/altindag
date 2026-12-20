@@ -19,6 +19,10 @@
     const num = (CFG.iletisim.whatsapp || "").replace(/\D/g, "");
     return "https://wa.me/" + num + (mesaj ? "?text=" + encodeURIComponent(mesaj) : "");
   };
+  // WhatsApp konuşma balonu simgesi (butonlarda ortak)
+  A.waIkon = `<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 00-8.6 15l-1.3 4.7 4.8-1.3A10 10 0 1012 2zm0 2a8 8 0 11-4.1 14.9l-.3-.2-2.8.8.8-2.7-.2-.3A8 8 0 0112 4zm-3.2 4.3c.2 0 .4 0 .5.4l.7 1.6c.1.2 0 .4-.1.5l-.5.6c-.1.1-.2.3 0 .5.5.9 1.3 1.7 2.3 2.2.2.1.4.1.5-.1l.6-.7c.1-.2.3-.2.5-.1l1.6.8c.2.1.3.2.3.4 0 .9-.7 1.7-1.6 1.8-.6.1-1.3 0-2.6-.6-1.8-.8-3.2-2.5-3.6-3.3-.4-.8-.5-1.5-.4-2 .1-.8.6-1.6 1.2-2z"/></svg>`;
+  // Hızlı yardım penceresindeki WhatsApp düğmesinin mesajı (ürün sayfası ürüne göre değiştirir)
+  A.yardimMesaji = "Merhaba, web sitenizden yazıyorum; bilgi almak istiyorum.";
   A.bilgiAlLink = function (urun, renkAd) {
     const m = CFG.bilgiAl.mesajSablonu.replace("{urun}", urun.ad + " – " + urun.turAd).replace("{renk}", renkAd || (urun.renkler[0] && urun.renkler[0].ad) || "");
     return A.wa(m);

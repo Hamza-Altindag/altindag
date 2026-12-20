@@ -1,6 +1,7 @@
 /* ============================================================================
-   ALTINDAĞ — REHBER CHATBOT (kural tabanlı)
+   ALTINDAĞ — HIZLI YARDIM (kural tabanlı)
    ----------------------------------------------------------------------------
+   Sağ alttaki yeşil balon: en üstte WhatsApp düğmesi, altında sık sorulanlar.
    Menü/buton akışı + basit anahtar kelime eşleştirme.
    İleride yapay zekâ: CFG.chatbotAI.aktif = true yapıp endpoint tanımlayın;
    yanit() fonksiyonu otomatik olarak oraya sorar (aşağıda hazır kanca var).
@@ -14,7 +15,7 @@
   /* --- akış düğümleri ------------------------------------------------ */
   const NODES = {
     ana: {
-      mesaj: `Merhaba! Ben Altındağ'ın dijital rehberiyim. 👋 Size nasıl yardımcı olayım?`,
+      mesaj: `Merhaba! 👋 Sık sorulan konulara buradan hızlıca bakabilirsiniz. Bir kişiyle konuşmak isterseniz yukarıdaki <b>WhatsApp'tan yaz</b> düğmesini kullanın.`,
       secenekler: [
         { e: "📐 Nasıl ölçü alınır?", git: "olcu" },
         { e: "🪟 Perde modelleri", git: "perde" },
@@ -156,22 +157,33 @@
   }
 
   /* --- arayüz -------------------------------------------------- */
-  let acik = false, pencere, akis;
+  let acik = false, pencere, akis, btn;
 
   function mount() {
-    const btn = document.createElement("button");
-    btn.className = "cb-ac"; btn.setAttribute("aria-label", "Yardım sohbeti");
-    btn.innerHTML = `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h16a2 2 0 012 2v10a2 2 0 01-2 2H8l-4 4V6a2 2 0 012-2z"/></svg>`;
+    btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "cb-ac";
+    btn.setAttribute("aria-label", "Hızlı yardım ve WhatsApp");
+    btn.setAttribute("aria-expanded", "false");
+    btn.setAttribute("aria-controls", "cbPencere");
+    btn.innerHTML = A.waIkon;
     document.body.appendChild(btn);
 
     pencere = document.createElement("section");
+    pencere.id = "cbPencere";
     pencere.className = "cb-pencere kapali"; pencere.hidden = true;
+    pencere.setAttribute("role", "dialog");
+    pencere.setAttribute("aria-label", "Hızlı yardım");
     pencere.innerHTML = `
-      <div class="cb-bas"><span class="nokta"></span><b>Altındağ Rehber</b>
-        <button aria-label="Kapat" data-kapat>×</button></div>
-      <div class="cb-akis" id="cbAkis"></div>
+      <div class="cb-bas"><b>Hızlı yardım</b>
+        <button type="button" aria-label="Kapat" data-kapat>×</button></div>
+      <div class="cb-wa">
+        <span>Bir kişiyle konuşun</span>
+        <a class="btn wa kucuk" id="cbWa" href="#" target="_blank" rel="noopener">${A.waIkon} WhatsApp'tan yaz</a>
+      </div>
+      <div class="cb-akis" id="cbAkis" role="log" aria-live="polite"></div>
       <form class="cb-girdi" id="cbForm" autocomplete="off">
-        <input id="cbInput" placeholder="Sorunuzu yazın… (ör. zebra perde)" aria-label="Mesaj">
+        <input id="cbInput" placeholder="Sorunuzu yazın… (ör. zebra perde)" aria-label="Sorunuz">
         <button type="submit" aria-label="Gönder">➤</button>
       </form>`;
     document.body.appendChild(pencere);
@@ -179,6 +191,7 @@
 
     btn.addEventListener("click", () => ac(!acik));
     pencere.querySelector("[data-kapat]").addEventListener("click", () => ac(false));
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && acik) ac(false); });
     pencere.querySelector("#cbForm").addEventListener("submit", (e) => {
       e.preventDefault();
       const inp = pencere.querySelector("#cbInput");
@@ -191,14 +204,20 @@
 
   function ac(durum) {
     acik = durum;
+    btn.setAttribute("aria-expanded", durum);
     if (durum) {
+      pencere.querySelector("#cbWa").href = A.wa(A.yardimMesaji);
       pencere.hidden = false;
       const raf = window.requestAnimationFrame || (cb => setTimeout(cb, 16));
       raf(() => pencere.classList.remove("kapali"));
       if (!akis.childElementCount) goster("ana");
+      // dokunmatik ekranda klavye kendiliğinden açılmasın: odak WhatsApp düğmesine
+      const fare = window.matchMedia && window.matchMedia("(pointer: fine)").matches;
+      pencere.querySelector(fare ? "#cbInput" : "#cbWa").focus();
     } else {
       pencere.classList.add("kapali");
-      setTimeout(() => { pencere.hidden = true; }, 220);
+      setTimeout(() => { if (!acik) pencere.hidden = true; }, 220);
+      if (pencere.contains(document.activeElement)) btn.focus();
     }
   }
 
