@@ -43,6 +43,8 @@
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
+/* bağlantıyla gelinen bölüm sabit başlığın altında kalmasın */
+[id] { scroll-margin-top: 84px; }
 body {
   margin: 0;
   font-family: var(--sans);
@@ -104,6 +106,9 @@ p { margin: 0 0 1em; }
 .ana-nav a { padding: .6rem .9rem; border-radius: 999px; font-weight: 500; font-size: .96rem; position: relative; transition: color .15s, background .15s; }
 .ana-nav a:hover { color: var(--altin-koyu); background: color-mix(in srgb, var(--altin) 12%, transparent); }
 .ana-nav a[aria-current="page"] { color: var(--altin-koyu); }
+.ana-nav a.btn, .ana-nav a.btn:hover { color: var(--fg); background: var(--bg); }
+/* telefonda menüyü açmadan WhatsApp */
+.ust-wa { display: none; }
 
 /* menü altı açılır */
 .nav-grup { position: relative; }
@@ -134,6 +139,14 @@ p { margin: 0 0 1em; }
   }
   .ana-nav.acik { visibility: visible; opacity: 1; transform: translateY(0); }
   .ana-nav a { padding: .9rem .5rem; border-bottom: 1px solid var(--cizgi); border-radius: 0; }
+  .nav-grup > a { display: block; } /* ayırıcı çizgi tam genişlikte */
+  .ana-nav a.btn { margin: 14px 0 0 !important; padding: .8rem 1rem; border: 0; border-radius: 999px; justify-content: center; }
+  .ust-wa {
+    display: inline-flex; margin-left: auto; width: 44px; height: 44px; border-radius: 10px;
+    align-items: center; justify-content: center; background: #157a3c; color: #fff;
+  }
+  .ust-wa svg { width: 22px; height: 22px; }
+  .ust-wa + .menu-ac { margin-left: 0; }
   .nav-panel {
     position: static; transform: none; box-shadow: none; border: 0; min-width: 0;
     padding: 4px 0 10px 12px; grid-template-columns: 1fr 1fr; background: transparent;
@@ -307,18 +320,19 @@ button.cip { font-family: inherit; color: inherit; }
 .olcu-arac h4 { margin: 0 0 10px; }
 .olcu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .olcu-grid label { font-size: .82rem; display: flex; flex-direction: column; gap: 4px; }
-.olcu-grid input, .olcu-grid select { width: 100%; min-width: 0; padding: .6em; border-radius: 8px; border: 1px solid var(--cizgi); background: var(--kum); font: inherit; color: inherit; }
+.olcu-grid input, .olcu-grid select, .olcu-grid textarea { width: 100%; min-width: 0; padding: .6em; border-radius: 8px; border: 1px solid var(--cizgi); background: var(--kum); font: inherit; color: inherit; }
 .olcu-cikti { margin-top: 12px; font-size: .92rem; background: var(--kum); border-radius: 10px; padding: 12px; }
 .olcu-cikti b { color: var(--altin-koyu); }
 
-/* --- Chatbot ----------------------------------------------- */
+/* --- Hızlı yardım (WhatsApp balonu) ------------------------- */
 .cb-ac {
   position: fixed; right: 18px; bottom: 18px; z-index: 80; width: 60px; height: 60px; border-radius: 999px;
-  background: var(--altin); color: #fff; border: none; cursor: pointer; box-shadow: var(--golge);
-  display: grid; place-items: center; transition: transform .2s;
+  background: #157a3c; color: #fff; border: none; cursor: pointer; box-shadow: var(--golge);
+  display: grid; place-items: center; transition: transform .2s, bottom .2s;
 }
 .cb-ac:hover { transform: scale(1.06) rotate(-4deg); }
-.cb-ac svg { width: 28px; height: 28px; }
+.cb-ac svg { width: 30px; height: 30px; }
+.cb-ac[aria-expanded="true"] { transform: scale(.94); }
 .cb-pencere {
   position: fixed; right: 18px; bottom: 88px; z-index: 81; width: min(380px, calc(100vw - 36px));
   height: min(560px, calc(100vh - 130px)); background: var(--kagit); border: 1px solid var(--cizgi);
@@ -328,9 +342,10 @@ button.cip { font-family: inherit; color: inherit; }
 .cb-pencere[hidden] { display: none; }
 .cb-pencere.kapali { transform: scale(.6); opacity: 0; }
 .cb-bas { background: var(--murekkep); color: var(--kum); padding: 14px 16px; display: flex; align-items: center; gap: 10px; }
-.cb-bas .nokta { width: 9px; height: 9px; border-radius: 999px; background: #4ade80; box-shadow: 0 0 0 4px rgba(74, 222, 128, .25); }
 .cb-bas b { font-family: var(--serif); font-size: 1.05rem; }
 .cb-bas button { margin-left: auto; background: none; border: none; color: var(--kum); cursor: pointer; font-size: 1.3rem; line-height: 1; }
+.cb-wa { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 16px; background: var(--kagit); border-bottom: 1px solid var(--cizgi); font-size: .86rem; color: var(--murekkep-2); }
+.cb-wa .btn { box-shadow: none; }
 .cb-akis { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; background: var(--kum); }
 .cb-mesaj { max-width: 84%; padding: 10px 13px; border-radius: 14px; font-size: .92rem; animation: cbin .25s ease; }
 @keyframes cbin { from { opacity: 0; transform: translateY(6px); } }
@@ -346,7 +361,7 @@ button.cip { font-family: inherit; color: inherit; }
 .cb-secenekler button:hover { border-color: var(--altin); background: color-mix(in srgb, var(--altin) 10%, var(--kagit)); transform: translateX(2px); }
 .cb-girdi { display: flex; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--cizgi); background: var(--kagit); }
 .cb-girdi input { flex: 1; border: 1px solid var(--cizgi); border-radius: 999px; padding: .6em 1em; font: inherit; background: var(--kum); color: inherit; }
-.cb-girdi button { border: none; background: var(--altin); color: #fff; border-radius: 999px; width: 40px; cursor: pointer; }
+.cb-girdi button { border: none; background: var(--buton); color: var(--buton-yazi); border-radius: 999px; width: 40px; cursor: pointer; }
 .cb-yaziyor { display: flex; gap: 4px; padding: 4px 2px; }
 .cb-yaziyor i { width: 7px; height: 7px; border-radius: 999px; background: var(--murekkep-2); animation: cbnokta 1s infinite; }
 .cb-yaziyor i:nth-child(2) { animation-delay: .15s; }
@@ -388,3 +403,41 @@ html.js .anim-yuksel.gorunur { opacity: 1; transform: none; }
   * { animation-duration: .001ms !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
   html.js .anim-yuksel { opacity: 1 !important; transform: none !important; }
 }
+
+/* --- Telefonda sabit eylem çubuğu (ürün sayfası) ------------- */
+.mobil-cta { display: none; }
+@media (max-width: 760px) {
+  .mobil-cta {
+    display: flex; gap: 8px; position: fixed; left: 0; right: 0; bottom: 0; z-index: 70;
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); /* iPhone alt çubuğu için pay */
+    background: var(--kagit); border-top: 1px solid var(--cizgi);
+    box-shadow: 0 -10px 24px -18px rgba(40, 30, 15, .45);
+  }
+  .mobil-cta .btn { justify-content: center; box-shadow: none; }
+  .mobil-cta .btn.wa { flex: 1; }
+  body.cta-var { padding-bottom: calc(84px + env(safe-area-inset-bottom)); } /* çubuk içeriği örtmesin */
+  body.cta-var .cb-ac { bottom: calc(90px + env(safe-area-inset-bottom)); }   /* balon çubuğun üstünde */
+  body.cta-var .cb-pencere { bottom: calc(160px + env(safe-area-inset-bottom)); height: min(560px, calc(100dvh - 220px)); }
+}
+
+/* --- Ücretsiz keşif formu (iletisim.html#kesif) --------------- */
+.kesif-kutu {
+  display: grid; grid-template-columns: .9fr 1.1fr; gap: clamp(20px, 4vw, 44px); align-items: start;
+  background: var(--kagit); border: 1px solid var(--cizgi); border-radius: var(--r); padding: clamp(20px, 4vw, 34px);
+}
+.kesif-kutu > * { min-width: 0; }
+.kesif-kutu h2 { margin-top: 0; }
+.kesif-not { font-size: .84rem; color: var(--murekkep-2); }
+.kesif-form .tam { grid-column: 1 / -1; }
+.kesif-form textarea { resize: vertical; }
+.kesif-form .btn { justify-content: center; }
+.kesif-form .kesif-not { margin: 0; }
+.kesif-link { display: inline-block; margin-top: 12px; font-size: .9rem; font-weight: 600; color: var(--altin-koyu); text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 800px) { .kesif-kutu { grid-template-columns: 1fr; } }
+@media (max-width: 420px) { .kesif-form { grid-template-columns: 1fr; } }
+
+/* --- İlgilendiklerim: mesaj gönderme alanı --------------------- */
+.fav-gonder { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+.fav-ilce { font-size: .84rem; display: flex; flex-direction: column; gap: 4px; }
+.fav-ilce span { color: var(--murekkep-2); }
+.fav-ilce input { padding: .55em .8em; border-radius: 8px; border: 1px solid var(--cizgi); background: var(--kagit); font: inherit; color: inherit; width: min(260px, 100%); }

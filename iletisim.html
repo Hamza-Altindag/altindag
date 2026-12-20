@@ -52,11 +52,35 @@
     </div>
   </div></section>
 
-  <section class="bolum" style="padding-top:0"><div class="kap" style="text-align:center">
-    <span class="etiket">Kararsız mısınız?</span>
-    <h2>Rehber chatbot'a sorun</h2>
-    <p style="max-width:46ch;margin-inline:auto;color:var(--murekkep-2)">Sağ alttaki sohbet, "nasıl ölçü alınır" ve
-    model bulma konusunda size anında yol gösterir.</p>
+  <section class="bolum" id="kesif" style="padding-top:0"><div class="kap">
+    <div class="kesif-kutu anim-yuksel">
+      <div>
+        <span class="etiket">Ücretsiz keşif</span>
+        <h2>Evinize gelip ölçelim</h2>
+        <p>Perde ve halıda en doğru sonuç yerinde ölçüyle alınır. Bilgileri doldurup
+        <b>WhatsApp'ta gönder</b>'e dokunun; mesajınız hazır açılır, göndermeden önce değiştirebilirsiniz.</p>
+        <p class="kesif-not">Bilgileriniz bu sitede saklanmaz; yalnızca sizin göndereceğiniz WhatsApp mesajında yer alır.</p>
+      </div>
+      <form class="olcu-grid kesif-form" id="kesifForm" autocomplete="off">
+        <label class="tam">İlçe / mahalle
+          <input name="ilce" required maxlength="80" placeholder="Ör. Merkez, Cumhuriyet Mah.">
+        </label>
+        <label>Ürün
+          <select name="urun"></select>
+        </label>
+        <label>Saat aralığı
+          <select name="saat" required></select>
+        </label>
+        <label class="tam">Uygun gün
+          <input name="gun" type="date" required>
+        </label>
+        <label class="tam"><span>Not <span style="color:var(--murekkep-2)">(isteğe bağlı)</span></span>
+          <textarea name="not" rows="3" maxlength="300" placeholder="Ör. 3 pencere, salon halısı yaklaşık 3×4 m"></textarea>
+        </label>
+        <button class="btn wa tam" type="submit">WhatsApp'ta gönder</button>
+        <p class="tam kesif-not" id="kesifSonuc" role="status" hidden>WhatsApp yeni sekmede açıldı. Talebinizin bize ulaşması için mesajı orada göndermeyi unutmayın.</p>
+      </form>
+    </div>
   </div></section>
 </main>
 
@@ -67,6 +91,7 @@
 <script src="assets/js/catalog.js"></script>
 <script src="assets/js/chatbot.js"></script>
 <script src="assets/js/app.js"></script>
+<script src="assets/js/kesif.js"></script>
 <script>
 (function(){
   var C = window.ALTINDAG_CONFIG, A = window.ALTINDAG;

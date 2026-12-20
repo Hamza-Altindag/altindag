@@ -189,6 +189,8 @@
             <a class="btn hayalet kucuk" href="tel:${esc(CFG.iletisim.telefonLink)}">Telefonla ara</a>
             <button class="btn hayalet kucuk" id="favEkle" aria-pressed="${A.fav.has(u.id)}">${A.fav.has(u.id) ? "★ Listemde" : "☆ İlgileniyorum"}</button>
           </div>
+          ${CFG.kesif && CFG.kesif.aktif && (u.kategori === "perde" || u.kategori === "hali")
+            ? `<a class="kesif-link" href="iletisim.html#kesif">Evinize gelip ölçelim: ücretsiz keşif iste →</a>` : ""}
         </div>
 
         <div class="olcu-arac" id="olcuArac"></div>
@@ -198,7 +200,12 @@
       <div class="bolum-bas"><h2 style="margin:0">Benzer modeller</h2>
         <a class="btn hayalet kucuk" href="katalog.html?kat=${u.kategori}&tur=${u.tur}">Tüm ${esc(u.turAd)}</a></div>
       <div class="izgara k4" id="benzer"></div>
-    </div></section>`;
+    </div></section>
+    <div class="mobil-cta">
+      <a class="btn wa" id="ctaWa" href="#" target="_blank" rel="noopener">${A.waIkon} WhatsApp'tan fiyat al</a>
+      <a class="btn hayalet" href="tel:${esc(CFG.iletisim.telefonLink)}">Ara</a>
+    </div>`;
+    document.body.classList.add("cta-var");
 
     const sahne = $("#sahne", kok);
     const renkAdi = $("#renkAdi", kok);
@@ -208,7 +215,8 @@
       const r = u.renkler[renkIndex];
       sahne.innerHTML = V.urun(u, r.hex, { scene: odaGorunum, buyuk: true, renkIndex });
       renkAdi.textContent = r.ad;
-      bilgiAl.href = A.bilgiAlLink(u, r.ad);
+      bilgiAl.href = $("#ctaWa", kok).href = A.bilgiAlLink(u, r.ad);
+      A.yardimMesaji = A.bilgiAlMesaj(u, r.ad);
       A.fav.renkAyarla(u.id, r.ad);
       $$("[data-ri]", kok).forEach(b => b.classList.toggle("aktif", +b.dataset.ri === renkIndex));
       $$("[data-ti]", kok).forEach(b => b.classList.toggle("aktif", +b.dataset.ti === renkIndex));
@@ -394,6 +402,7 @@
      ============================================================= */
   function favoriSayfasi() {
     const kok = $("#fav-kok"); if (!kok) return;
+    let ilce = "";   // liste yeniden çizilince kaybolmasın
     function ciz() {
       const ids = A.fav.list();
       const urunler = ids.map(A.urunBul).filter(Boolean);
@@ -408,15 +417,20 @@
         const renk = A.fav.renk(u.id);
         return `${u.ad} – ${u.turAd}${renk ? " – " + renk : ""}`;
       }).join("\n• ");
-      const waMsg = `${CFG.bilgiAl.favoriMesajBasi}\n• ${satirlar}`;
+      const waMsg = () => `${CFG.bilgiAl.favoriMesajBasi}\n• ${satirlar}` + (ilce ? `\nİlçem: ${ilce}` : "");
       kok.innerHTML = `<section class="bolum"><div class="kap">
         <div class="bolum-bas"><div><span class="etiket">Liste</span><h1 style="margin:0">İlgilendiklerim (${urunler.length})</h1></div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <a class="btn wa" href="${A.wa(waMsg)}" target="_blank" rel="noopener">Hepsini WhatsApp'tan sor</a>
-          <button class="btn hayalet kucuk" id="favTemizle">Listeyi temizle</button>
+        <div class="fav-gonder">
+          <label class="fav-ilce">İlçeniz <span>(isteğe bağlı, mesaja eklenir)</span>
+            <input id="favIlce" maxlength="60" placeholder="Ör. Merkez" value="${esc(ilce)}"></label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <a class="btn wa" id="favWa" href="${A.wa(waMsg())}" target="_blank" rel="noopener">Hepsini WhatsApp'tan sor</a>
+            <button class="btn hayalet kucuk" id="favTemizle">Listeyi temizle</button>
+          </div>
         </div></div>
         <div class="izgara k3">${urunler.map(A.kartHTML).join("")}</div>
       </div></section>`;
+      $("#favIlce", kok).addEventListener("input", (e) => { ilce = e.target.value.trim(); $("#favWa", kok).href = A.wa(waMsg()); });
       $("#favTemizle", kok).addEventListener("click", () => { A.fav.clear(); ciz(); });
       A.animasyonTara();
     }

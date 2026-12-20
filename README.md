@@ -17,9 +17,12 @@ dijitalleştirmek.
 
 - **4 kategori, 26 ürün türü, 111 model** — her model 5 renkte
 - **Fotoğraf ve renk önizleme** — her türün örnek fotoğrafı; kumaş, halı ve tekstilde seçilen renk kumaş dokusuna anında uygulanır
-- **İlgilendiklerim** — beğenilen ürünler tarayıcıda saklanır, tek mesajla WhatsApp'tan sorulur
+- **İlgilendiklerim** — beğenilen ürünler ve seçilen renkler tarayıcıda saklanır, tek mesajla (isteğe bağlı ilçeyle) WhatsApp'tan sorulur
+- **Telefonda kısa yol** — başlıkta WhatsApp simgesi, ürün sayfasında sabit "WhatsApp'tan fiyat al / Ara" çubuğu
+- **Ücretsiz keşif formu** — ilçe, ürün, gün ve saat; sunucu yok, bilgiler hazır bir WhatsApp mesajına dönüşür ve sitede saklanmaz
 - **Ölçü yardımcısı** — perde, halı, takım ve tekstil için ölçü/adet önerisi
-- **Sohbet rehberi** — kural tabanlı, ileride yapay zekâ servisine bağlanabilecek şekilde ayrık
+- **Hızlı yardım** — sağ alttaki yeşil düğme: en üstte WhatsApp, altında sık sorulanlar (kural tabanlı menü)
+- **Sayılabilir mesajlar** — her hazır WhatsApp mesajında "web siteniz" ifadesi geçer; mağaza siteden gelen sohbetleri ayırabilir
 - **Build adımı yok** — saf HTML, CSS ve JavaScript; her statik hosting'de çalışır
 
 ## Nasıl çalıştırılır (yerelde önizleme)
@@ -50,8 +53,9 @@ Build adımı yoktur.
 
 Tek dosya: **`assets/js/config.js`**
 WhatsApp numarası, telefon, adres, çalışma saatleri, Instagram, duyuru şeridi
-metni ve harita (Google Haritalar "Haritayı yerleştir" embed linki) buradan
-girilir.
+metni, harita (Google Haritalar "Haritayı yerleştir" embed linki), hazır mesaj
+şablonları ve ücretsiz keşif ayarları (`kesif.aktif: false` formu ve keşif butonlarını
+gizler) buradan girilir.
 
 ## Ürün / renk ekleme
 
@@ -88,7 +92,8 @@ altindag/
 │       ├── data.js      → ürün kataloğu
 │       ├── visuals.js   → ürün fotoğrafları ve renk önizleme
 │       ├── catalog.js   → katalog, ürün sayfası, ölçü yardımcısı
-│       ├── chatbot.js   → sohbet rehberi
+│       ├── chatbot.js   → hızlı yardım penceresi
+│       ├── kesif.js     → ücretsiz keşif formu (iletişim sayfası)
 │       └── app.js       → menü, altbilgi, favoriler
 └── docs/ekran-goruntuleri/
 ```

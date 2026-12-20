@@ -44,12 +44,23 @@ window.ALTINDAG_CONFIG = {
     metin: "Yeni sezon perde ve kışlık halı koleksiyonu mağazamızda • Ücretsiz keşif ve ölçü"
   },
 
+  /* --- Ücretsiz keşif (evde ölçü) ---------------------------------------- */
+  // Mağaza bu hizmeti vermiyorsa aktif: false yapın; form ve keşif butonları gizlenir.
+  // Form bir sunucuya gitmez: bilgileri hazır bir WhatsApp mesajına çevirir.
+  kesif: {
+    aktif: true,
+    urunler: ["Perde", "Halı", "Perde ve halı", "Diğer"],
+    saatler: ["Sabah (09:00 – 12:00)", "Öğle (12:00 – 15:00)", "Öğleden sonra (15:00 – 19:00)"],
+    mesajBasi: "Merhaba, web sitenizden ücretsiz keşif istiyorum."
+  },
+
   /* --- "Bilgi Al" butonu davranışı -------------------------------------- */
   bilgiAl: {
     // Müşteri WhatsApp'a yönlenince otomatik yazılan mesaj şablonu.
-    // {urun} ve {renk} yer tutucuları doldurulur.
+    // {urun} ve {renk} yer tutucuları doldurulur. "web siteniz" ifadesi siteden gelen mesajları ayırır;
+    // silinirse site "web sitenizden yazıyorum" ifadesini kendisi ekler.
     mesajSablonu: "Merhaba, web sitenizdeki \"{urun}\" ürünü ({renk}) hakkında fiyat bilgisi almak istiyorum.",
-    favoriMesajBasi: "Merhaba, sitenizde beğendiğim şu ürünler hakkında bilgi almak istiyorum:"
+    favoriMesajBasi: "Merhaba, web sitenizde beğendiğim şu ürünler hakkında bilgi almak istiyorum:"
   },
 
   /* --- İleride yapay zekâ chatbot için (şimdilik pasif) ----------------- */
