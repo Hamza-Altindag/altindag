@@ -18,13 +18,13 @@
     const aktif = A.fav.has(u.id) ? " aktif" : "";
     return `<article class="kart anim-yuksel" data-id="${u.id}">
       ${u.one ? '<span class="rozet">Öne çıkan</span>' : ""}
-      <button class="fav-btn${aktif}" data-fav="${u.id}" aria-label="İlgilendiklerime ekle" aria-pressed="${!!aktif}">${kalpSVG}</button>
-      <a class="kart-gorsel" href="urun.html?id=${encodeURIComponent(u.id)}">${V.urun(u, u.renkler[0].hex, { scene: u.one ? true : false })}</a>
+      <button type="button" class="fav-btn${aktif}" data-fav="${u.id}" aria-label="${esc(u.ad)}: ilgilendiklerime ekle" aria-pressed="${!!aktif}">${kalpSVG}</button>
+      <a class="kart-gorsel" href="urun.html?id=${encodeURIComponent(u.id)}" tabindex="-1" aria-hidden="true">${V.urun(u, u.renkler[0].hex, { scene: u.one ? true : false, alt: "" })}</a>
       <div class="kart-govde">
         <span class="tur">${esc(u.turAd)}</span>
         <h3><a href="urun.html?id=${encodeURIComponent(u.id)}">${esc(u.ad)}</a></h3>
         <p class="not">${esc(u.malzeme)}</p>
-        <div class="kart-renkler">${u.renkler.map(r => `<i style="background:${r.hex}" title="${esc(r.ad)}"></i>`).join("")}</div>
+        <div class="kart-renkler"><span class="gizli">Renkler: ${u.renkler.map(r => esc(r.ad)).join(", ")}</span>${u.renkler.map(r => `<i style="background:${r.hex}" title="${esc(r.ad)}" aria-hidden="true"></i>`).join("")}</div>
       </div>
     </article>`;
   };
@@ -41,7 +41,7 @@
     let u = cfg && A.urunBul(cfg.id);
     if (!u) u = A.urunler.find(x => x.kategori === k.key);
     const renk = u.renkler[(cfg && cfg.renk) || 0] || u.renkler[0];
-    return V.urun(u, renk.hex, { scene: cfg ? cfg.scene : undefined });
+    return V.urun(u, renk.hex, { scene: cfg ? cfg.scene : undefined, alt: "" });
   }
 
   function favDinle(kok) {
@@ -128,6 +128,7 @@
       </div></section>
       <section class="bolum yakin"><div class="kap">
         ${turBar}
+        <h2 class="gizli">Modeller</h2>
         <p class="liste-sayi">${liste.length} model listeleniyor · her modelde 5 renk</p>
         ${grid}
       </div></section>`;
@@ -157,8 +158,8 @@
       <div>
         <div class="urun-sahne" id="sahne">${V.urun(u, u.renkler[0].hex, { buyuk: true, renkIndex: 0 })}</div>
         <div class="sahne-arac" id="sahneArac"></div>
-        ${V.boyanir(u) || (u.foto && u.foto.length > 1) ? `<div class="mini-thumbs" id="thumbs">
-          ${u.renkler.map((r, i) => `<button type="button" data-ti="${i}" class="${i === 0 ? "aktif" : ""}" title="${esc(r.ad)}" aria-label="${esc(r.ad)}">${V.urun(u, r.hex, { scene: false, renkIndex: i, alt: "" })}</button>`).join("")}
+        ${V.boyanir(u) || (u.foto && u.foto.length > 1) ? `<div class="mini-thumbs" id="thumbs" role="group" aria-label="Renge göre görünüm">
+          ${u.renkler.map((r, i) => `<button type="button" data-ti="${i}" class="${i === 0 ? "aktif" : ""}" title="${esc(r.ad)}" aria-label="${esc(r.ad)}" aria-pressed="${i === 0}">${V.urun(u, r.hex, { scene: false, renkIndex: i, alt: "" })}</button>`).join("")}
         </div>` : ""}
       </div>
       <div class="urun-bilgi">
@@ -167,14 +168,14 @@
         <p>${esc(u.aciklama)}</p>
 
         <div class="renk-sec">
-          <b>Renk seçenekleri (${u.renkler.length})</b>
-          <div class="renk-nokta" id="renkler">
-            ${u.renkler.map((r, i) => `<button data-ri="${i}" class="${i === 0 ? "aktif" : ""}" style="background:${r.hex}" aria-label="${esc(r.ad)}"></button>`).join("")}
+          <b id="renkBaslik">Renk seçenekleri (${u.renkler.length})</b>
+          <div class="renk-nokta" id="renkler" role="group" aria-labelledby="renkBaslik">
+            ${u.renkler.map((r, i) => `<button type="button" data-ri="${i}" class="${i === 0 ? "aktif" : ""}" style="background:${r.hex}" aria-label="${esc(r.ad)}" aria-pressed="${i === 0}"></button>`).join("")}
           </div>
-          <div class="renk-adi" id="renkAdi">${esc(u.renkler[0].ad)}</div>
+          <div class="renk-adi" id="renkAdi" aria-live="polite">${esc(u.renkler[0].ad)}</div>
         </div>
 
-        <h3 class="ara-baslik">Özellikler</h3>
+        <h2 class="ara-baslik">Özellikler</h2>
         <table class="ozellik-tab"><tbody>
           ${u.ozellikler.map(o => `<tr><th>${esc(o.etiket)}</th><td>${esc(o.deger)}</td></tr>`).join("")}
         </tbody></table>
@@ -187,7 +188,7 @@
           </a>
           <div class="ikili">
             <a class="btn hayalet kucuk" href="tel:${esc(CFG.iletisim.telefonLink)}">Telefonla ara</a>
-            <button class="btn hayalet kucuk" id="favEkle" aria-pressed="${A.fav.has(u.id)}">${A.fav.has(u.id) ? "★ Listemde" : "☆ İlgileniyorum"}</button>
+            <button type="button" class="btn hayalet kucuk" id="favEkle" aria-pressed="${A.fav.has(u.id)}">${A.fav.has(u.id) ? "★ Listemde" : "☆ İlgileniyorum"}</button>
           </div>
           ${CFG.kesif && CFG.kesif.aktif && (u.kategori === "perde" || u.kategori === "hali")
             ? `<a class="kesif-link" href="iletisim.html#kesif">Evinize gelip ölçelim: ücretsiz keşif iste →</a>` : ""}
@@ -218,8 +219,10 @@
       bilgiAl.href = $("#ctaWa", kok).href = A.bilgiAlLink(u, r.ad);
       A.yardimMesaji = A.bilgiAlMesaj(u, r.ad);
       A.fav.renkAyarla(u.id, r.ad);
-      $$("[data-ri]", kok).forEach(b => b.classList.toggle("aktif", +b.dataset.ri === renkIndex));
-      $$("[data-ti]", kok).forEach(b => b.classList.toggle("aktif", +b.dataset.ti === renkIndex));
+      $$("[data-ri], [data-ti]", kok).forEach(b => {
+        const secili = +(b.dataset.ri ?? b.dataset.ti) === renkIndex;
+        b.classList.toggle("aktif", secili); b.setAttribute("aria-pressed", secili);
+      });
     }
     const $$ = (s, r) => Array.from(r.querySelectorAll(s));
 
@@ -283,7 +286,7 @@
   /* --- ÖLÇÜ & BİLGİ YARDIMCISI -------------------------------- */
   function olcuAraci(u) {
     if (u.olcuTipi === "perde") {
-      return `<h4>Ölçü & kumaş yardımcısı</h4>
+      return `<h3>Ölçü & kumaş yardımcısı</h3>
       <p class="arac-not">Yaklaşık değer verir — kesin ölçü için ücretsiz keşif yapıyoruz.</p>
       <div class="olcu-grid">
         <label>Pencere eni (cm)<input type="number" id="oEn" min="20" placeholder="ör. 200"></label>
@@ -298,7 +301,7 @@
       <a class="btn wa kucuk" id="oWa" href="#" target="_blank" rel="noopener">Bu ölçülerle bilgi al</a>`;
     }
     if (u.olcuTipi === "hali" || u.olcuTipi === "hazir") {
-      return `<h4>Halı ölçü yardımcısı</h4>
+      return `<h3>Halı ölçü yardımcısı</h3>
       <p class="arac-not">Oda ölçünüze göre uygun standart boyu öneririz.</p>
       <div class="olcu-grid">
         <label>Oda / alan eni (cm)<input type="number" id="oEn" min="50" placeholder="ör. 300"></label>
@@ -308,7 +311,7 @@
       <a class="btn wa kucuk" id="oWa" href="#" target="_blank" rel="noopener">Önerilen boyla bilgi al</a>`;
     }
     if (u.olcuTipi === "adet") {
-      return `<h4>Kaç kişilik?</h4>
+      return `<h3>Kaç kişilik?</h3>
       <div class="olcu-grid">
         <label>Kişi sayısı<input type="number" id="oKisi" min="1" placeholder="ör. 6"></label>
         <label>&nbsp;<span class="kucuk-not">Takımlar 6'lı satılır.</span></label>
@@ -317,7 +320,7 @@
       <a class="btn wa kucuk" id="oWa" href="#" target="_blank" rel="noopener">Bu adetle bilgi al</a>`;
     }
     if (u.olcuTipi === "yatak") {
-      return `<h4>Ölçü yardımcısı</h4>
+      return `<h3>Ölçü yardımcısı</h3>
       <div class="olcu-grid">
         <label>Yatak<select id="oYatak">
           <option value="tek">Tek kişilik</option>
@@ -330,7 +333,7 @@
     }
     if (u.olcuTipi === "secim" && u.olcuSecenek) {
       const s = u.olcuSecenek;
-      return `<h4>Ölçü yardımcısı</h4>
+      return `<h3>Ölçü yardımcısı</h3>
       <div class="olcu-grid">
         <label>${esc(s.etiket)}<select id="oSecim">${s.liste.map(x => `<option>${esc(x)}</option>`).join("")}</select></label>
         <label>Adet<input type="number" id="oAdet" min="1" value="1"></label>
@@ -425,9 +428,10 @@
             <input id="favIlce" maxlength="60" placeholder="Ör. Merkez" value="${esc(ilce)}"></label>
           <div class="buton-satir">
             <a class="btn wa" id="favWa" href="${A.wa(waMsg())}" target="_blank" rel="noopener">Hepsini WhatsApp'tan sor</a>
-            <button class="btn hayalet kucuk" id="favTemizle">Listeyi temizle</button>
+            <button type="button" class="btn hayalet kucuk" id="favTemizle">Listeyi temizle</button>
           </div>
         </div></div>
+        <h2 class="gizli">Listedeki ürünler</h2>
         <div class="izgara k3">${urunler.map(A.kartHTML).join("")}</div>
       </div></section>`;
       $("#favIlce", kok).addEventListener("input", (e) => { ilce = e.target.value.trim(); $("#favWa", kok).href = A.wa(waMsg()); });

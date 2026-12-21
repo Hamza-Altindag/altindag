@@ -79,10 +79,11 @@
     const kalp = `<svg viewBox="0 0 24 24"><path d="M12 21s-7-4.6-9.5-9C1 9 2.5 5.5 6 5.5c2 0 3.3 1.2 4 2.3.7-1.1 2-2.3 4-2.3 3.5 0 5 3.5 3.5 6.5C19 16.4 12 21 12 21z"/></svg>`;
     const header = el(`
 <header class="ust">
+  <a class="atla" href="#icerik">İçeriğe geç</a>
   <div class="kap ust-ic">
     <a class="logo" href="index.html">${dagIkon}${esc(CFG.marka)}</a>
     <a class="ust-wa" href="${A.wa(A.yardimMesaji)}" target="_blank" rel="noopener" aria-label="WhatsApp'tan yaz">${A.waIkon}</a>
-    <button class="menu-ac" aria-label="Menü" aria-expanded="false">
+    <button class="menu-ac" aria-label="Menü" aria-expanded="false" aria-controls="anaNav">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
     </button>
     <nav class="ana-nav" id="anaNav">
@@ -98,6 +99,10 @@
     </nav>
   </div>
 </header>`);
+
+    // "İçeriğe geç" bağlantısının hedefi
+    const main = document.querySelector("main");
+    if (main && !main.id) { main.id = "icerik"; main.tabIndex = -1; }
 
     const mount = document.getElementById("site-ust");
     (mount || document.body).insertBefore(header, mount ? null : document.body.firstChild);
@@ -135,13 +140,13 @@
       <p class="alt-slogan">${esc(CFG.slogan)}</p>
       <p class="alt-yil">${CFG.kurulusYili ? esc(CFG.kurulusYili) + "'den beri" : ""}</p>
     </div>
-    <div><h4>Ürünler</h4><ul>${katLinks}</ul></div>
-    <div><h4>Kurumsal</h4><ul>
+    <div><h2>Ürünler</h2><ul>${katLinks}</ul></div>
+    <div><h2>Kurumsal</h2><ul>
       <li><a href="hakkimizda.html">Hakkımızda</a></li>
       <li><a href="iletisim.html">İletişim</a></li>
       <li><a href="favoriler.html">İlgilendiklerim</a></li>
     </ul></div>
-    <div><h4>İletişim</h4><ul>
+    <div><h2>İletişim</h2><ul>
       <li><a href="tel:${esc(CFG.iletisim.telefonLink)}">${esc(CFG.iletisim.telefon)}</a></li>
       <li><a href="${A.wa('Merhaba, bilgi almak istiyorum.')}" target="_blank" rel="noopener">WhatsApp</a></li>
       ${CFG.iletisim.eposta ? `<li><a href="mailto:${esc(CFG.iletisim.eposta)}">${esc(CFG.iletisim.eposta)}</a></li>` : ""}
@@ -182,14 +187,14 @@
   // vardı; aşağıdaki bölümler kaydırmadan açıldığı için animasyon hiç görünmüyordu.
   window.addEventListener("beforeprint", hepsiniGoster);
 
-  /* --- Duyuru şeridi (kesintisiz kaymak için iki kopya) -------- */
+  /* --- Duyuru şeridi: kaymayan tek satır ------------------------ */
+  // Önceden kayan yazıydı; telefonda durdurulamıyor ve zor okunuyordu (WCAG 2.2.2).
   function buildDuyuru() {
     const box = document.getElementById("duyuru");
     if (!box) return;
     const d = CFG.duyuruSeridi;
     if (!d || !d.aktif || !d.metin) { box.hidden = true; return; }
-    const seg = `<span>${esc(d.metin)}</span>`;
-    box.innerHTML = `<div class="duyuru-serit" aria-hidden="false">${seg}${seg}</div>`;
+    box.innerHTML = `<p class="kap">${esc(d.metin)}</p>`;
     box.hidden = false;
   }
 
