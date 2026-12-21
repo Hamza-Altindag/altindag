@@ -1,5 +1,4 @@
 User-agent: *
 Allow: /
 
-# Yayına aldıktan sonra alan adınızı ekleyin:
-# Sitemap: https://ALAN-ADINIZ/sitemap.xml
+# Site haritası, config.js → siteAdresi girilip npm run sayfalar çalıştırılınca eklenir.
