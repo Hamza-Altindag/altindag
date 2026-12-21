@@ -84,6 +84,10 @@ p { margin: 0 0 1em; }
 /* --- Duyuru şeridi (kaymayan tek satır) -------------------------------- */
 .duyuru { background: var(--murekkep); color: var(--kum); font-size: .85rem; text-align: center; }
 .duyuru p { margin: 0; padding-block: .6em; line-height: 1.4; }
+/* JS metni yazana kadar bir satırlık yer tutulur; sayfa sonradan aşağı kaymaz */
+.duyuru:empty { min-height: calc(.85rem * 2.6); }
+/* menü JS ile eklenir; yeri önceden ayrılır (66 px + 1 px çizgi) */
+#site-ust { min-height: 67px; }
 
 /* --- Klavye: odak çizgisi ve "İçeriğe geç" ---------------------------- */
 :focus-visible { outline: 2px solid var(--altin-koyu); outline-offset: 2px; }
@@ -172,7 +176,7 @@ main:focus { outline: none; }
 .hero .cta { display: flex; gap: .8rem; flex-wrap: wrap; margin-top: 1.4rem; }
 .hero-ic { display: grid; grid-template-columns: 1.05fr .95fr; gap: clamp(24px, 5vw, 60px); align-items: center; }
 .hero-sayac { display: flex; gap: 26px; margin-top: 2rem; flex-wrap: wrap; }
-.hero-sayac b { font-family: var(--serif); font-size: 1.7rem; color: var(--altin-koyu); display: block; line-height: 1; }
+.hero-sayac b { font-family: var(--serif); font-size: 1.7rem; color: var(--altin-koyu); display: block; line-height: 1; font-variant-numeric: lining-nums; }
 .hero-sayac span { font-size: .82rem; color: var(--murekkep-2); }
 .hero-gorsel { position: relative; height: 420px; }
 .hero-gorsel .hg {
@@ -185,7 +189,11 @@ main:focus { outline: none; }
 .hero-gorsel .hg:nth-child(3) { bottom: 0; left: 12%; transform: rotate(-2deg); z-index: 2; width: 56%; }
 @media (max-width: 900px) {
   .hero-ic { grid-template-columns: 1fr; }
-  .hero-gorsel { display: none; }
+  /* telefonda üç kart yerine tek, düz fotoğraf */
+  .hero-gorsel { height: auto; }
+  .hero-gorsel .hg { position: relative; inset: auto; width: 100%; aspect-ratio: 16 / 10; transform: none; border-width: 3px; }
+  .hero-gorsel .hg:nth-child(1) { transform: none; }
+  .hero-gorsel .hg:not(:first-child) { display: none; }
 }
 
 /* --- Bölüm başlıkları --------------------------------------------- */
@@ -280,6 +288,8 @@ button.cip { font-family: inherit; color: inherit; }
 /* --- Ürün detay ---------------------------------------------- */
 .urun-duzen { display: grid; grid-template-columns: 1.15fr 1fr; gap: clamp(20px, 4vw, 48px); align-items: start; }
 @media (max-width: 900px) { .urun-duzen { grid-template-columns: 1fr; } }
+/* masaüstünde görsel sütunu sabit kalır; özellikleri okurken seçilen renk görünür */
+@media (min-width: 901px) { .urun-duzen > :first-child { position: sticky; top: 90px; } }
 /* grid öğelerinin varsayılan min-width:auto değeri sütunu içeriğe göre genişletip sayfayı taşırıyordu */
 .urun-duzen > * { min-width: 0; }
 .urun-sahne {
@@ -371,7 +381,7 @@ button.cip { font-family: inherit; color: inherit; }
 @keyframes cbnokta { 0%, 60%, 100% { opacity: .3; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-3px); } }
 
 /* --- Footer ---------------------------------------------------- */
-.alt { background: var(--murekkep); color: color-mix(in srgb, var(--kum) 78%, transparent); margin-top: 60px; }
+.alt { background: var(--murekkep); color: color-mix(in srgb, var(--kum) 78%, transparent); }
 .alt a:hover { color: var(--altin-koyu); }
 .alt-ic { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1.2fr; gap: 30px; padding-block: 50px 30px; }
 @media (max-width: 820px) { .alt-ic { grid-template-columns: 1fr 1fr; } }

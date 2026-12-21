@@ -450,7 +450,8 @@
     const hg = $("#hero-gorsel");
     if (hg) {
       const secim = [
-        { id: "perde--fon--kadife-fon", renk: 2 },
+        // ilki telefonda tek başına görünür; kategori kartındaki fon fotoğrafını tekrarlamasın
+        { id: "perde--tul--ada-tul", renk: 0, scene: true },
         { id: "hali--mevsimlik--klasik-mevsimlik", renk: 0, scene: false },
         { id: "zuccaciye--caydanlik--bakir-gorunumlu-caydanlik", renk: 0 }
       ];
