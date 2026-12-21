@@ -167,7 +167,7 @@ Henüz yayında değil. Yayın adresi belli olunca:
 - [Ünite 1 planı](belgeler/04_Kodlama/Unite_1_Hata_Duzeltmeleri_Plani.md) · [rapor](belgeler/04_Kodlama/Unite_1_Hata_Duzeltmeleri.md)
 - [Ünite 2 planı](belgeler/04_Kodlama/Unite_2_Gorseller_Plani.md) · [rapor](belgeler/04_Kodlama/Unite_2_Gorseller.md)
 - [Ünite 3 planı](belgeler/04_Kodlama/Unite_3_WhatsApp_Yolu_Plani.md) · [rapor](belgeler/04_Kodlama/Unite_3_WhatsApp_Yolu.md)
-- [Ünite 4 planı](belgeler/04_Kodlama/Unite_4_Gorunurluk_ve_Kalite_Plani.md)
+- [Ünite 4 planı](belgeler/04_Kodlama/Unite_4_Gorunurluk_ve_Kalite_Plani.md) · [rapor](belgeler/04_Kodlama/Unite_4_Gorunurluk_ve_Kalite.md)
 - Fotoğraf kaynakları: [`assets/img/urunler/KAYNAKLAR.md`](assets/img/urunler/KAYNAKLAR.md)
 
 ---
