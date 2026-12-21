@@ -144,9 +144,9 @@ npm run sayfalar:kontrol   # yalnız üretilen sayfaların güncelliği
 | `kontroller.spec.mjs` (66) | Ölçü yardımcısı, hızlı yardım, WhatsApp mesajları, keşif formu, görseller ve renk önizleme, telefon düzeni, vitrin, ürün sayfası yolları |
 | `erisilebilirlik.spec.mjs` (22) | axe taraması (WCAG 2.1 A/AA ve iyi uygulamalar), 11 sayfa, açık ve koyu tema |
 | `kalite.spec.mjs` (30) | Klavyeyle kullanım, koyu temada kontrast ≥ 4,5, düzen kayması (CLS) < 0,1, 390 px'te yatay taşma yok |
-| `uretim.spec.mjs` (7) | 111 ürün sayfası, etiketler, site adresli ve adressiz çıktı, mağaza bilgisi, güncellik |
+| `uretim.spec.mjs` (8) | 111 ürün sayfası, etiketler, duyuru şeridi, site adresli ve adressiz çıktı, mağaza bilgisi, güncellik |
 
-Son sonuç: **125 / 125 geçti.** Testler her push'ta ve PR'da GitHub Actions'ta da çalışır.
+Son sonuç: **126 / 126 geçti.** Testler her push'ta ve PR'da GitHub Actions'ta da çalışır.
 
 ## Yayınlama
 

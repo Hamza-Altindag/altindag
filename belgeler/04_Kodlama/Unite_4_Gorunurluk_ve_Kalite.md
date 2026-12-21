@@ -20,7 +20,7 @@ Kararlar: K1, K3, K4, K5, K6 ve K7'de önerilen seçenek uygulandı. K2 (yayın 
 
 ## Testler
 
-Yerelde ve GitHub Actions'ta (Ubuntu, Chrome) çalıştırıldı. **125 / 125 geçti.**
+Yerelde ve GitHub Actions'ta (Ubuntu, Chrome) çalıştırıldı. **126 / 126 geçti.**
 
 | Grup | Adet | Ne doğrular |
 |---|---|---|
@@ -30,7 +30,7 @@ Yerelde ve GitHub Actions'ta (Ubuntu, Chrome) çalıştırıldı. **125 / 125 ge
 | Koyu tema | 3 | Ana sayfa, ürün sayfası, iletişim: footer ve şerit koyu, görünen bütün yazılarda kontrast ≥ 4,5:1 |
 | Düzen kayması | 12 | 6 sayfa, 1280 ve 390 px: CLS < 0,1. Ölçülen değerlerin hepsi 0 |
 | 390 px | 11 | Hiçbir sayfada yatay taşma yok |
-| Sayfa üretme | 7 | 111 sayfanın her biri var, başlık ve açıklama dolu (açıklama ≤ 160 karakter); depodaki dosyalar betiğin çıktısıyla aynı; bilgi değişip betik çalıştırılmazsa test kırmızı yanıyor; adres boşken tam adres isteyen etiket yok; adres girilince her ürünün `canonical` ve önizleme görseli var ve görsel dosyası gerçekten var; yanlış biçimli adres açık bir hatayla duruyor; mağaza bilgisi `config.js` ile aynı |
+| Sayfa üretme | 8 | Duyuru şeridi her sayfada HTML'e hazır yazılı; 111 sayfanın her biri var, başlık ve açıklama dolu (açıklama ≤ 160 karakter); depodaki dosyalar betiğin çıktısıyla aynı; bilgi değişip betik çalıştırılmazsa test kırmızı yanıyor; adres boşken tam adres isteyen etiket yok; adres girilince her ürünün `canonical` ve önizleme görseli var ve görsel dosyası gerçekten var; yanlış biçimli adres açık bir hatayla duruyor; mağaza bilgisi `config.js` ile aynı |
 
 Ölçümler:
 
@@ -41,6 +41,17 @@ Yerelde ve GitHub Actions'ta (Ubuntu, Chrome) çalıştırıldı. **125 / 125 ge
 | axe hataları | başlık sırası, bölge dışı duyuru, koyu temada kontrast | 0 |
 | Google'a giden istek | 2 (font CSS ve dosyaları) | 0 |
 | "Öne çıkan" rozeti | 26 ürün | 8 ürün |
+
+## EK (21.12.2026): PR sırasında GitHub Actions'ta bulunan kaymalar
+
+PR açılınca Linux'taki testlerde telefon genişliğinde iki kez düzen kayması yakalandı (iletişim 0,108; ana sayfa 0,184). Windows'ta hiç görünmüyordu. İki ayrı sebep çıktı, ikisi de düzeltildi:
+
+| Sebep | Düzeltme |
+|---|---|
+| Duyuru şeridi JavaScript ile dolduruluyordu. Telefonda metin iki satıra sarıldığı için, betik sayfa ilk çizildikten sonra çalışınca şerit büyüyor ve içerik 19 px aşağı itiliyordu | Sayfa üretme betiği şerit metnini HTML'e hazır yazıyor. `app.js` aynı metni yine yazar; şerit kapatılınca `hidden` gelir. Test: `uretim.spec.mjs` |
+| Yazı tipi gelene kadar kullanılan yedek yazı tipi (Linux'ta geniş bir yazı tipi) Inter ve Playfair'den farklı yer kaplıyordu; font gelince satırlar yeniden diziliyordu | Ölçeklenmiş yedek yazı tipleri: Arial ve Times New Roman (Linux'ta aynı ölçülerdeki Liberation yazı tipleri) `size-adjust` ve `ascent-override` ile Inter ve Playfair'in kapladığı yere ayarlandı. Font engellendiğinde ve yüklendiğinde ilk ekrandaki öğelerin konumu 8 sayfada aynı (önce iletişimde 62 px fark vardı) |
+
+Kayma testi artık kalırsa hangi öğenin ne kadar kaydığını hata mesajına yazıyor.
 
 ## Plandan farklar
 
@@ -58,4 +69,5 @@ Yerelde ve GitHub Actions'ta (Ubuntu, Chrome) çalıştırıldı. **125 / 125 ge
 - **Doğrulanmamış iddialar:** "Ücretsiz keşif", "montaj" ve "1998'den beri" mağaza sahibiyle doğrulanmalı.
 - **Yayın (K2, O6).** Adres belli olunca `siteAdresi` girilir, betik çalıştırılır; önizleme görseli, `canonical` ve site haritası kendiliğinden eklenir.
 - **Kataloğa ürün eklenince** betiği çalıştırmak gerekiyor. Unutulursa site çalışmaya devam eder (yeni ürün dinamik sayfada açılır), ama ürünün kendi sayfası ve önizlemesi olmaz; GitHub Actions bunu kırmızıyla bildirir.
+- **JavaScript'in geç çalıştığı yavaş telefonlarda** başlık, altbilgi ve iletişim bilgileri sonradan dolduğu için hâlâ kayma olabilir (betik yapay olarak 600 ms geciktirilince iletişimde 0,08, ana sayfada 0,27 ölçüldü). Kalıcı çözüm bu parçaların da HTML'e hazır yazılması; sonraki bir ünitenin işi.
 - Renk önizlemede bazı kumaş dokularının (örneğin kadife) bir kısmı düz renk görünüyor; doku fotoğrafının kendisinden kaynaklanıyor. Gerçek mağaza fotoğrafları gelince ortadan kalkar.
