@@ -1,0 +1,38 @@
+name: Testler
+
+on:
+  push:
+    branches: [master, "unite-*"]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      # Tarayıcı indirilmez: GitHub'ın Ubuntu makinelerinde Chrome kurulu gelir
+      - name: Bağımlılıklar
+        run: npm ci
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+
+      - name: Üretilen sayfalar güncel mi
+        run: node araclar/sayfalari-uret.mjs --kontrol
+
+      - name: Tarayıcı testleri
+        run: npx playwright test
+
+      - name: Kalan testlerin ekran görüntüleri
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-sonuclari
+          path: test-results/
+          retention-days: 7
