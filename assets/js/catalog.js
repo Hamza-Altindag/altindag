@@ -13,11 +13,20 @@
 
   const kalpSVG = `<svg viewBox="0 0 24 24"><path d="M12 21s-7-4.6-9.5-9C1 9 2.5 5.5 6 5.5c2 0 3.3 1.2 4 2.3.7-1.1 2-2.3 4-2.3 3.5 0 5 3.5 3.5 6.5C19 16.4 12 21 12 21z"/></svg>`;
 
+  /* --- VİTRİN: config.js → vitrin listesi (bulunamayan kimlik atlanır) --- */
+  // Liste yoksa ya da boşsa (ör. tarayıcıda eski config.js kalmışsa) her kategoriden ilk iki model.
+  A.vitrin = function () {
+    const liste = (CFG.vitrin || []).map(A.urunBul).filter(Boolean);
+    if (liste.length) return liste;
+    return A.kategoriler.flatMap(k => A.urunler.filter(u => u.kategori === k.key && u.one).slice(0, 2));
+  };
+  const vitrinde = (u) => A.vitrin().indexOf(u) > -1;
+
   /* --- ÜRÜN KARTI ------------------------------------------------- */
   A.kartHTML = function (u) {
     const aktif = A.fav.has(u.id) ? " aktif" : "";
     return `<article class="kart anim-yuksel" data-id="${u.id}">
-      ${u.one ? '<span class="rozet">Öne çıkan</span>' : ""}
+      ${vitrinde(u) ? '<span class="rozet">Öne çıkan</span>' : ""}
       <button type="button" class="fav-btn${aktif}" data-fav="${u.id}" aria-label="${esc(u.ad)}: ilgilendiklerime ekle" aria-pressed="${!!aktif}">${kalpSVG}</button>
       <a class="kart-gorsel" href="urun.html?id=${encodeURIComponent(u.id)}" tabindex="-1" aria-hidden="true">${V.urun(u, u.renkler[0].hex, { scene: u.one ? true : false, alt: "" })}</a>
       <div class="kart-govde">
@@ -66,7 +75,7 @@
         <div><h3>${esc(k.ad)}</h3><p>${esc(k.kisa)}</p></div>
       </a>`).join("");
 
-    const oneCikan = A.urunler.filter(u => u.one).slice(0, 8).map(A.kartHTML).join("");
+    const oneCikan = A.vitrin().map(A.kartHTML).join("");
 
     kutu.innerHTML = `
       <section class="bolum" id="kategoriler">
@@ -469,11 +478,7 @@
     }
     const vk = $("#ana-vitrin");
     if (vk) {
-      const secim = [];
-      A.kategoriler.forEach(k => {
-        A.urunler.filter(u => u.kategori === k.key && u.one).slice(0, 2).forEach(u => secim.push(u));
-      });
-      vk.innerHTML = secim.map(A.kartHTML).join("");
+      vk.innerHTML = A.vitrin().map(A.kartHTML).join("");
       favDinle(vk);
     }
     if (kk || vk) A.animasyonTara();

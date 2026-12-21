@@ -44,6 +44,19 @@ window.ALTINDAG_CONFIG = {
     metin: "Yeni sezon perde ve kışlık halı koleksiyonu mağazamızda • Ücretsiz keşif ve ölçü"
   },
 
+  /* --- Vitrin: ana sayfada ve Ürünler sayfasında "Öne çıkan" diye gösterilen ürünler --- */
+  // Ürün kimlikleri ürün sayfasının adresindeki ?id= değeridir. "Öne çıkan" rozeti yalnız bunlarda görünür.
+  vitrin: [
+    "perde--tul--ada-tul",
+    "perde--guneslik--gunduz-keten",
+    "hali--kislik--pelus-kislik",
+    "hali--yazlik--pamuk-kilim",
+    "zuccaciye--caydanlik--celik-caydanlik",
+    "zuccaciye--bardak--ince-belli-cay-bardagi",
+    "ev-tekstil--havlu--pamuk-banyo-havlusu",
+    "ev-tekstil--bornoz-takimi--kimono-bornoz-takimi"
+  ],
+
   /* --- Ücretsiz keşif (evde ölçü) ---------------------------------------- */
   // Mağaza bu hizmeti vermiyorsa aktif: false yapın; form ve keşif butonları gizlenir.
   // Form bir sunucuya gitmez: bilgileri hazır bir WhatsApp mesajına çevirir.

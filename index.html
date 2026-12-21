@@ -34,9 +34,9 @@
           <a class="btn hayalet" id="heroKesif" href="iletisim.html#kesif">Ücretsiz keşif iste</a>
         </div>
         <div class="hero-sayac anim-yuksel">
-          <div><b>4</b><span>kategori</span></div>
-          <div><b>26</b><span>ürün türü</span></div>
-          <div><b>100+</b><span>model · 5 renk</span></div>
+          <div><b id="sayKategori">4</b><span>kategori</span></div>
+          <div><b id="sayTur">26</b><span>ürün türü</span></div>
+          <div><b id="sayModel">100+</b><span>model · 5 renk</span></div>
         </div>
       </div>
       <div class="hero-gorsel anim-yuksel" id="hero-gorsel" aria-hidden="true"></div>
@@ -97,6 +97,11 @@
 <script src="assets/js/app.js"></script>
 <script>
   (function(){
+    // sayaç katalogdan hesaplanır; model eklenip çıkarılınca kendiliğinden doğru kalır
+    var A = window.ALTINDAG;
+    document.getElementById("sayKategori").textContent = A.kategoriler.length;
+    document.getElementById("sayTur").textContent = A.kategoriler.reduce(function (t, k) { return t + k.turler.length; }, 0);
+    document.getElementById("sayModel").textContent = A.urunler.length;
     var w = document.getElementById("heroWa");
     if (w) w.href = window.ALTINDAG.wa("Merhaba, web sitenizden yazıyorum; Altındağ ürünleri hakkında bilgi almak istiyorum.");
     // keşif hizmeti kapalıysa ikinci buton Hakkımızda'ya döner, keşif kartı gizlenir
