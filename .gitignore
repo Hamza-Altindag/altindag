@@ -1,4 +1,6 @@
 node_modules/
+test-results/
+playwright-report/
 venv/
 env/
 __pycache__/
@@ -18,6 +20,8 @@ Thumbs.db
 
 # Yerel çalışma kayıtları: onaylar, görev ve taslak dosyaları GitHub'a gitmez
 belgeler/ONAYLAR.md
+belgeler/**/*_Sorular*.md
+belgeler/**/*Kullanici_Cevaplari*.md
 belgeler/**/antigravity_taslaklar/
 **/agy_gorev.md
 belgeler/foto_adaylari.json

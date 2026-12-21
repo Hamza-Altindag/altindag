@@ -9,7 +9,7 @@
    ========================================================================== */
 (function () {
   "use strict";
-  const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const esc = window.ALTINDAG.esc;
   const KLASOR = "assets/img/urunler/";
 
   // sahne: ürün/oda fotoğrafı · doku: renge boyanan fotoğraf (yoksa boyanmaz)

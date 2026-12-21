@@ -12,6 +12,13 @@ window.ALTINDAG_CONFIG = {
   slogan: "Evinizin dokusu, perdeden halıya, sofradan yatak odasına.",
   kurulusYili: 1998,
 
+  /* --- Yayın adresi ve konum (sayfa üretme betiği de kullanır) -------------- */
+  // Site yayına alınınca tam adresi yazın, sonda "/" olsun. Örn: "https://alanadi.com.tr/"
+  // Doluysa link önizleme görseli, canonical etiketi ve sitemap.xml üretilir. Değişince: npm run sayfalar
+  siteAdresi: "",
+  // Sayfa başlıklarına eklenir: "… — Altındağ | Merkez, Kayseri". Boşsa eklenmez.
+  konum: { ilce: "", sehir: "" },
+
   /* --- İletişim (PLACEHOLDER — gerçek bilgilerle değiştirin) -------------- */
   iletisim: {
     // WhatsApp numarası: ülke kodu + numara, SADECE rakam. Örn: 905XXXXXXXXX
@@ -43,6 +50,19 @@ window.ALTINDAG_CONFIG = {
     aktif: true,
     metin: "Yeni sezon perde ve kışlık halı koleksiyonu mağazamızda • Ücretsiz keşif ve ölçü"
   },
+
+  /* --- Vitrin: ana sayfada ve Ürünler sayfasında "Öne çıkan" diye gösterilen ürünler --- */
+  // Ürün kimlikleri ürün sayfasının adresindeki ?id= değeridir. "Öne çıkan" rozeti yalnız bunlarda görünür.
+  vitrin: [
+    "perde--tul--ada-tul",
+    "perde--guneslik--gunduz-keten",
+    "hali--kislik--pelus-kislik",
+    "hali--yazlik--pamuk-kilim",
+    "zuccaciye--caydanlik--celik-caydanlik",
+    "zuccaciye--bardak--ince-belli-cay-bardagi",
+    "ev-tekstil--havlu--pamuk-banyo-havlusu",
+    "ev-tekstil--bornoz-takimi--kimono-bornoz-takimi"
+  ],
 
   /* --- Ücretsiz keşif (evde ölçü) ---------------------------------------- */
   // Mağaza bu hizmeti vermiyorsa aktif: false yapın; form ve keşif butonları gizlenir.

@@ -3,17 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- uret:bas · araclar/sayfalari-uret.mjs yazar, elle değiştirmeyin -->
 <title>Sayfa bulunamadı — Altındağ</title>
 <meta name="robots" content="noindex">
+<!-- /uret:bas -->
+<script>
+  // Sayfası henüz üretilmemiş bir ürün istenirse (yeni eklendi, "npm run sayfalar" çalıştırılmadı)
+  // 404 göstermek yerine ürünü dinamik ürün sayfasında aç.
+  (function () {
+    var m = location.pathname.match(/^(.*\/)urun\/([^\/]+)\.html$/);
+    if (m) location.replace(m[1] + "urun.html?sayfa=" + encodeURIComponent(m[2]));
+  })();
+</script>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#2b2620">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preload" href="assets/fonts/playfair-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body data-sayfa="">
-<div class="duyuru" id="duyuru" hidden></div>
+<aside class="duyuru" id="duyuru" aria-label="Duyuru"><p class="kap">Yeni sezon perde ve kışlık halı koleksiyonu mağazamızda • Ücretsiz keşif ve ölçü</p></aside>
 <div id="site-ust"></div>
 
 <main>
@@ -21,7 +30,7 @@
     <span class="etiket">404</span>
     <h1>Bu sayfayı bulamadık</h1>
     <p>Aradığınız sayfa taşınmış ya da hiç var olmamış olabilir.</p>
-    <p style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px">
+    <p class="buton-satir ortada">
       <a class="btn" href="index.html">Ana sayfa</a>
       <a class="btn hayalet" href="urunler.html">Ürünler</a>
     </p>

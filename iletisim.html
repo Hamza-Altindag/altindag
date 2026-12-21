@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- uret:bas · araclar/sayfalari-uret.mjs yazar, elle değiştirmeyin -->
 <title>İletişim — Altındağ</title>
 <meta name="description" content="Altındağ mağazası iletişim bilgileri: adres, telefon, WhatsApp, çalışma saatleri.">
 <meta property="og:type" content="website">
@@ -11,48 +12,48 @@
 <meta property="og:title" content="İletişim — Altındağ">
 <meta property="og:description" content="Altındağ mağazası iletişim bilgileri: adres, telefon, WhatsApp, çalışma saatleri.">
 <meta name="twitter:card" content="summary">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<!-- /uret:bas -->
+<link rel="preload" href="assets/fonts/playfair-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#2b2620">
 <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body data-sayfa="iletisim">
-<div class="duyuru" id="duyuru" hidden></div>
+<aside class="duyuru" id="duyuru" aria-label="Duyuru"><p class="kap">Yeni sezon perde ve kışlık halı koleksiyonu mağazamızda • Ücretsiz keşif ve ölçü</p></aside>
 <div id="site-ust"></div>
 
 <main>
   <section class="ic-bas"><div class="kap">
     <div class="firca"><a href="index.html">Ana Sayfa</a><span>/</span><b>İletişim</b></div>
     <h1>İletişim</h1>
-    <p style="max-width:56ch;color:var(--murekkep-2)">Fiyat, stok ve ölçü için en hızlı yol WhatsApp.
+    <p class="giris-metin">Fiyat, stok ve ölçü için en hızlı yol WhatsApp.
     Mağazamıza da bekleriz — kumaşa dokunmak, halıyı yerinde görmek her zaman farklıdır.</p>
   </div></section>
 
-  <section class="bolum" style="padding-top:20px"><div class="kap">
+  <section class="bolum yakin"><div class="kap">
     <div class="iletisim-grid">
       <div class="kutu anim-yuksel">
-        <h2 style="margin-top:0">Bize ulaşın</h2>
+        <h2>Bize ulaşın</h2>
         <dl id="iletisimListe"></dl>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:18px">
+        <div class="buton-satir">
           <a class="btn wa" id="waBtn" href="#" target="_blank" rel="noopener">WhatsApp'tan yaz</a>
           <a class="btn hayalet kucuk" id="telBtn" href="#">Telefonla ara</a>
         </div>
-        <div id="sosyalSatir" style="margin-top:14px;display:flex;gap:12px;font-size:.9rem"></div>
+        <div class="sosyal-satir" id="sosyalSatir"></div>
       </div>
       <div class="anim-yuksel">
         <!-- harita config.js → iletisim.haritaEmbed doluysa gösterilir -->
         <div class="harita-cerceve" id="harita" hidden></div>
-        <div class="olcu-arac" style="border-style:solid">
-          <h4>Çalışma saatleri</h4>
-          <dl id="saatListe" style="margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font-size:.92rem"></dl>
+        <div class="olcu-arac duz">
+          <h3>Çalışma saatleri</h3>
+          <dl class="saat-liste" id="saatListe"></dl>
         </div>
       </div>
     </div>
   </div></section>
 
-  <section class="bolum" id="kesif" style="padding-top:0"><div class="kap">
+  <section class="bolum bitisik" id="kesif"><div class="kap">
     <div class="kesif-kutu anim-yuksel">
       <div>
         <span class="etiket">Ücretsiz keşif</span>
@@ -74,7 +75,7 @@
         <label class="tam">Uygun gün
           <input name="gun" type="date" required>
         </label>
-        <label class="tam"><span>Not <span style="color:var(--murekkep-2)">(isteğe bağlı)</span></span>
+        <label class="tam"><span>Not <span class="soluk">(isteğe bağlı)</span></span>
           <textarea name="not" rows="3" maxlength="300" placeholder="Ör. 3 pencere, salon halısı yaklaşık 3×4 m"></textarea>
         </label>
         <button class="btn wa tam" type="submit">WhatsApp'ta gönder</button>
@@ -96,7 +97,7 @@
 (function(){
   var C = window.ALTINDAG_CONFIG, A = window.ALTINDAG;
 
-  function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(m){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m];});}
+  var esc = A.esc;
 
   var i = C.iletisim;
   document.getElementById("iletisimListe").innerHTML =
@@ -109,7 +110,7 @@
   document.getElementById("telBtn").href = "tel:" + i.telefonLink;
 
   document.getElementById("saatListe").innerHTML = (i.calismaSaatleri||[]).map(function(s){
-    return '<dt style="color:var(--murekkep-2)">'+esc(s.gun)+'</dt><dd style="margin:0">'+esc(s.saat)+'</dd>';
+    return '<dt>'+esc(s.gun)+'</dt><dd>'+esc(s.saat)+'</dd>';
   }).join("");
 
   var sos = C.sosyal||{}, parts=[];

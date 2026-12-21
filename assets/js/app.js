@@ -11,8 +11,7 @@
   document.documentElement.classList.add("js");
 
   /* --- yardımcılar --------------------------------------------------- */
-  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
-  A.esc = esc;
+  const esc = A.esc;   // data.js'te tanımlı, bütün dosyalar bunu kullanır
   const el = (html) => { const t = document.createElement("template"); t.innerHTML = html.trim(); return t.content.firstElementChild; };
 
   // Siteden gelen sohbetler sayılabilsin diye her hazır mesajda "web siteniz" geçer;
@@ -71,7 +70,7 @@
     return kats.map(k => `
       <div class="baslik">${esc(k.ad)}</div>
       ${k.turler.map(t => `<a href="katalog.html?kat=${k.key}&tur=${t.key}">${esc(t.ad)}</a>`).join("")}
-      <a href="katalog.html?kat=${k.key}" style="grid-column:1/-1;color:var(--altin-koyu);font-weight:600">Tüm ${esc(k.ad)} →</a>
+      <a class="tumu" href="katalog.html?kat=${k.key}">Tüm ${esc(k.ad)} →</a>
     `).join("");
   }
 
@@ -80,10 +79,11 @@
     const kalp = `<svg viewBox="0 0 24 24"><path d="M12 21s-7-4.6-9.5-9C1 9 2.5 5.5 6 5.5c2 0 3.3 1.2 4 2.3.7-1.1 2-2.3 4-2.3 3.5 0 5 3.5 3.5 6.5C19 16.4 12 21 12 21z"/></svg>`;
     const header = el(`
 <header class="ust">
+  <a class="atla" href="#icerik">İçeriğe geç</a>
   <div class="kap ust-ic">
     <a class="logo" href="index.html">${dagIkon}${esc(CFG.marka)}</a>
     <a class="ust-wa" href="${A.wa(A.yardimMesaji)}" target="_blank" rel="noopener" aria-label="WhatsApp'tan yaz">${A.waIkon}</a>
-    <button class="menu-ac" aria-label="Menü" aria-expanded="false">
+    <button class="menu-ac" aria-label="Menü" aria-expanded="false" aria-controls="anaNav">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
     </button>
     <nav class="ana-nav" id="anaNav">
@@ -95,10 +95,18 @@
       <a href="hakkimizda.html" ${sayfa === "hakkimizda" ? 'aria-current="page"' : ""}>Hakkımızda</a>
       <a href="iletisim.html" ${sayfa === "iletisim" ? 'aria-current="page"' : ""}>İletişim</a>
       <a href="favoriler.html" class="fav-rozet" ${sayfa === "favoriler" ? 'aria-current="page"' : ""}>İlgilendiklerim <b data-fav-say hidden>0</b></a>
-      <a class="btn wa kucuk" href="${A.wa('Merhaba, mağazanız hakkında bilgi almak istiyorum.')}" target="_blank" rel="noopener" style="margin-left:.4rem">WhatsApp</a>
+      <a class="btn wa kucuk" href="${A.wa('Merhaba, mağazanız hakkında bilgi almak istiyorum.')}" target="_blank" rel="noopener">WhatsApp</a>
     </nav>
   </div>
 </header>`);
+
+    // "İçeriğe geç" bağlantısının hedefi
+    const main = document.querySelector("main");
+    if (main && !main.id) { main.id = "icerik"; main.tabIndex = -1; }
+    header.querySelector(".atla").addEventListener("click", (e) => {
+      if (!main) return;
+      e.preventDefault(); main.focus(); main.scrollIntoView();
+    });
 
     const mount = document.getElementById("site-ust");
     (mount || document.body).insertBefore(header, mount ? null : document.body.firstChild);
@@ -133,20 +141,20 @@
   <div class="kap alt-ic">
     <div>
       <div class="logo">${dagIkon}${esc(CFG.marka)}</div>
-      <p style="font-size:.9rem;max-width:32ch">${esc(CFG.slogan)}</p>
-      <p style="font-size:.82rem;opacity:.7">${CFG.kurulusYili ? esc(CFG.kurulusYili) + "'den beri" : ""}</p>
+      <p class="alt-slogan">${esc(CFG.slogan)}</p>
+      <p class="alt-yil">${CFG.kurulusYili ? esc(CFG.kurulusYili) + "'den beri" : ""}</p>
     </div>
-    <div><h4>Ürünler</h4><ul>${katLinks}</ul></div>
-    <div><h4>Kurumsal</h4><ul>
+    <div><h2>Ürünler</h2><ul>${katLinks}</ul></div>
+    <div><h2>Kurumsal</h2><ul>
       <li><a href="hakkimizda.html">Hakkımızda</a></li>
       <li><a href="iletisim.html">İletişim</a></li>
       <li><a href="favoriler.html">İlgilendiklerim</a></li>
     </ul></div>
-    <div><h4>İletişim</h4><ul>
+    <div><h2>İletişim</h2><ul>
       <li><a href="tel:${esc(CFG.iletisim.telefonLink)}">${esc(CFG.iletisim.telefon)}</a></li>
       <li><a href="${A.wa('Merhaba, bilgi almak istiyorum.')}" target="_blank" rel="noopener">WhatsApp</a></li>
       ${CFG.iletisim.eposta ? `<li><a href="mailto:${esc(CFG.iletisim.eposta)}">${esc(CFG.iletisim.eposta)}</a></li>` : ""}
-      <li style="opacity:.8">${esc(CFG.iletisim.adres)}</li>
+      <li class="alt-adres">${esc(CFG.iletisim.adres)}</li>
       ${sosLinks}
     </ul></div>
   </div>
@@ -177,22 +185,20 @@
       girisler.forEach(g => { if (g.isIntersecting) { g.target.classList.add("gorunur"); io.unobserve(g.target); } });
     }, { threshold: .1, rootMargin: "0px 0px -5% 0px" });
     hedefler.forEach(n => io.observe(n));
-    // Emniyet ağı: 1,5 sn içinde beliren yoksa hepsini aç (yazdırma/webview/eski tarayıcı).
-    clearTimeout(animasyonBaslat._t);
-    animasyonBaslat._t = setTimeout(hepsiniGoster, 1500);
   }
   A.animasyonTara = animasyonBaslat;
-  window.addEventListener("load", () => setTimeout(hepsiniGoster, 400));
+  // Öğeler ekrana girdikçe belirir. Önceden bütün öğeleri sayfa yüklenince açan bir zamanlayıcı
+  // vardı; aşağıdaki bölümler kaydırmadan açıldığı için animasyon hiç görünmüyordu.
   window.addEventListener("beforeprint", hepsiniGoster);
 
-  /* --- Duyuru şeridi (kesintisiz kaymak için iki kopya) -------- */
+  /* --- Duyuru şeridi: kaymayan tek satır ------------------------ */
+  // Önceden kayan yazıydı; telefonda durdurulamıyor ve zor okunuyordu (WCAG 2.2.2).
   function buildDuyuru() {
     const box = document.getElementById("duyuru");
     if (!box) return;
     const d = CFG.duyuruSeridi;
     if (!d || !d.aktif || !d.metin) { box.hidden = true; return; }
-    const seg = `<span>${esc(d.metin)}</span>`;
-    box.innerHTML = `<div class="duyuru-serit" aria-hidden="false">${seg}${seg}</div>`;
+    box.innerHTML = `<p class="kap">${esc(d.metin)}</p>`;
     box.hidden = false;
   }
 

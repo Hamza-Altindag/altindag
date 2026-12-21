@@ -3,23 +3,43 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- uret:bas · araclar/sayfalari-uret.mjs yazar, elle değiştirmeyin -->
 <title>Altındağ — Perde, Halı, Züccaciye ve Ev Tekstili</title>
-<meta name="description" content="Altındağ mağazasının dijital vitrini. Perde, halı, züccaciye ve ev tekstili modellerini inceleyin, renkleri deneyin, beğendiklerinizi WhatsApp'tan sorun.">
+<meta name="description" content="Altındağ mağazasının dijital vitrini. Perde, halı, züccaciye ve ev tekstili modellerini inceleyin, renkleri deneyin, beğendiklerinizi WhatsApp&#39;tan sorun.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Altındağ">
 <meta property="og:locale" content="tr_TR">
 <meta property="og:title" content="Altındağ — Perde, Halı, Züccaciye ve Ev Tekstili">
-<meta property="og:description" content="Altındağ mağazasının dijital vitrini. Perde, halı, züccaciye ve ev tekstili modellerini inceleyin, renkleri deneyin, beğendiklerinizi WhatsApp'tan sorun.">
+<meta property="og:description" content="Altındağ mağazasının dijital vitrini. Perde, halı, züccaciye ve ev tekstili modellerini inceleyin, renkleri deneyin, beğendiklerinizi WhatsApp&#39;tan sorun.">
 <meta name="twitter:card" content="summary">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "HomeGoodsStore",
+  "name": "Altındağ",
+  "description": "Evinizin dokusu, perdeden halıya, sofradan yatak odasına.",
+  "telephone": "+905000000000",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "Örnek Mah. Çarşı Cad. No: 00, Merkez / İl",
+    "addressCountry": "TR"
+  },
+  "openingHours": [
+    "Mo-Sa 09:00-19:00",
+    "Su 10:00-17:00"
+  ],
+  "foundingDate": "1998"
+}
+</script>
+<!-- /uret:bas -->
+<link rel="preload" href="assets/fonts/playfair-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#2b2620">
 <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body data-sayfa="ana">
-<div class="duyuru" id="duyuru" hidden></div>
+<aside class="duyuru" id="duyuru" aria-label="Duyuru"><p class="kap">Yeni sezon perde ve kışlık halı koleksiyonu mağazamızda • Ücretsiz keşif ve ölçü</p></aside>
 <div id="site-ust"></div>
 
 <main>
@@ -35,16 +55,16 @@
           <a class="btn hayalet" id="heroKesif" href="iletisim.html#kesif">Ücretsiz keşif iste</a>
         </div>
         <div class="hero-sayac anim-yuksel">
-          <div><b>4</b><span>kategori</span></div>
-          <div><b>26</b><span>ürün türü</span></div>
-          <div><b>100+</b><span>model · 5 renk</span></div>
+          <div><b id="sayKategori">4</b><span>kategori</span></div>
+          <div><b id="sayTur">26</b><span>ürün türü</span></div>
+          <div><b id="sayModel">100+</b><span>model · 5 renk</span></div>
         </div>
       </div>
       <div class="hero-gorsel anim-yuksel" id="hero-gorsel" aria-hidden="true"></div>
     </div>
   </section>
 
-  <section class="bolum" style="padding-top:0">
+  <section class="bolum bitisik">
     <div class="kap">
       <div class="bolum-bas">
         <div><span class="etiket">Kategoriler</span><h2>Dört dünya, tek çatı</h2></div>
@@ -54,7 +74,7 @@
     </div>
   </section>
 
-  <section class="bolum" style="padding-top:0">
+  <section class="bolum bitisik">
     <div class="kap">
       <div class="bolum-bas">
         <div><span class="etiket">Vitrin</span><h2>Öne çıkan modeller</h2></div>
@@ -64,7 +84,7 @@
     </div>
   </section>
 
-  <section class="bolum" style="background:var(--kagit);border-block:1px solid var(--cizgi)">
+  <section class="bolum zeminli">
     <div class="kap">
       <div class="bolum-bas"><div><span class="etiket">Nasıl çalışır</span><h2>Üç adımda bilgi alın</h2></div></div>
       <div class="serit-ozellik">
@@ -77,10 +97,10 @@
   </section>
 
   <section class="bolum">
-    <div class="kap" style="text-align:center">
+    <div class="kap ortali">
       <span class="etiket">Yardıma mı ihtiyacınız var?</span>
       <h2>Sağ alttaki yeşil düğmeye dokunun</h2>
-      <p style="max-width:52ch;margin-inline:auto;color:var(--murekkep-2)">
+      <p class="giris-metin">
         Hızlı yardımda "Nasıl ölçü alınır?", "Zebra perde modelleri", "Adresiniz nedir?" gibi sık sorulanlar var.
         Bir kişiyle konuşmak isterseniz doğrudan WhatsApp hattımıza yazın.</p>
       <p><a class="btn wa" id="heroWa" href="#" target="_blank" rel="noopener">WhatsApp'tan yaz</a></p>
@@ -98,6 +118,11 @@
 <script src="assets/js/app.js"></script>
 <script>
   (function(){
+    // sayaç katalogdan hesaplanır; model eklenip çıkarılınca kendiliğinden doğru kalır
+    var A = window.ALTINDAG;
+    document.getElementById("sayKategori").textContent = A.kategoriler.length;
+    document.getElementById("sayTur").textContent = A.kategoriler.reduce(function (t, k) { return t + k.turler.length; }, 0);
+    document.getElementById("sayModel").textContent = A.urunler.length;
     var w = document.getElementById("heroWa");
     if (w) w.href = window.ALTINDAG.wa("Merhaba, web sitenizden yazıyorum; Altındağ ürünleri hakkında bilgi almak istiyorum.");
     // keşif hizmeti kapalıysa ikinci buton Hakkımızda'ya döner, keşif kartı gizlenir
