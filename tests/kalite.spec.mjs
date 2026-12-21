@@ -78,11 +78,20 @@ test.describe("koyu tema", () => {
 
 /* --- Düzen kayması (CLS) ----------------------------------------------------- */
 // Sayfa açılırken içeriğin yer değiştirmesi; Google'ın "iyi" sınırı 0,1
+// Kalırsa hata mesajında hangi öğenin ne kadar kaydığı görünür.
 const CLS_OLC = `new Promise((bitir) => {
-  let toplam = 0;
-  new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) toplam += e.value; })
-    .observe({ type: "layout-shift", buffered: true });
-  setTimeout(() => bitir(+toplam.toFixed(3)), 600);
+  let toplam = 0; const kayan = [];
+  new PerformanceObserver((l) => {
+    for (const e of l.getEntries()) {
+      if (e.hadRecentInput) continue;
+      toplam += e.value;
+      for (const s of e.sources) {
+        const n = s.node, ad = n && n.nodeType === 1 ? n.tagName.toLowerCase() + (n.id ? "#" + n.id : "") + [...n.classList].map(x => "." + x).join("") : "metin";
+        kayan.push(ad + " y " + Math.round(s.previousRect.y) + "→" + Math.round(s.currentRect.y) + " (" + e.value.toFixed(3) + ")");
+      }
+    }
+  }).observe({ type: "layout-shift", buffered: true });
+  setTimeout(() => bitir({ cls: +toplam.toFixed(3), kayan: kayan.slice(0, 6) }), 600);
 })`;
 
 for (const [genislik, ad] of [[1280, "masaüstü"], [390, "telefon"]]) {
@@ -93,8 +102,8 @@ for (const [genislik, ad] of [[1280, "masaüstü"], [390, "telefon"]]) {
         await page.goto(adres);
         await page.waitForLoadState("load");
         await page.waitForTimeout(800);
-        const cls = await page.evaluate(CLS_OLC);
-        expect(cls).toBeLessThan(0.1);
+        const { cls, kayan } = await page.evaluate(CLS_OLC);
+        expect(cls, "kayan öğeler: " + kayan.join(" | ")).toBeLessThan(0.1);
       });
     }
   });
