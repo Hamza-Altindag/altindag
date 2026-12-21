@@ -62,6 +62,16 @@ test("site adresi girilince önizleme görseli, canonical ve site haritası geli
   expect(cikti["robots.txt"]).toContain(`Sitemap: ${ADRES}sitemap.xml`);
 });
 
+test("duyuru şeridi her sayfada HTML'e hazır yazılı (JavaScript sonradan doldurunca sayfa kayıyordu)", () => {
+  const cikti = uret();
+  const sayfalar = Object.entries(cikti).filter(([y]) => y.endsWith(".html"));
+  expect(sayfalar.length).toBe(119);
+  for (const [yol, html] of sayfalar) expect(html, yol).toMatch(/<aside class="duyuru" id="duyuru" aria-label="Duyuru"><p class="kap">[^<]+<\/p><\/aside>/);
+  // kapatılınca şerit gizli gelir
+  const kapali = uret({ ayar: { duyuruSeridi: { aktif: false, metin: "x" } } });
+  expect(kapali["index.html"]).toContain('<aside class="duyuru" id="duyuru" aria-label="Duyuru" hidden></aside>');
+});
+
 test("yanlış biçimli site adresi açık bir hatayla durdurulur", () => {
   expect(() => uret({ ayar: { siteAdresi: "ornek.com" } })).toThrow(/siteAdresi/);
 });

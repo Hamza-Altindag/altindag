@@ -7,6 +7,7 @@
 //   - urun/<model-adı>.html : her ürün için ayrı sayfa. Kendi başlığı, açıklaması ve (site adresi
 //     doluysa) link önizleme görseli olur. WhatsApp ve Instagram önizlemeleri JavaScript çalıştırmadığı
 //     için bu bilgiler HTML'in içinde hazır durmalı.
+//   - Duyuru şeridinin metni (config.js → duyuruSeridi).
 //   - Her sayfanın <!-- uret:bas --> bloğu: başlık, açıklama, Open Graph etiketleri; ana sayfada
 //     mağaza bilgisi (schema.org HomeGoodsStore).
 //   - robots.txt, sitemap.xml (yalnız config.js → siteAdresi doluysa).
@@ -128,6 +129,18 @@ function blokDegistir(html, blok, dosya) {
   return html.slice(0, a) + blok + html.slice(b + SON.length);
 }
 
+// Duyuru şeridi HTML'e hazır yazılır: JavaScript sonradan doldurursa (telefonda iki satır) sayfa aşağı kayar.
+// app.js aynı metni yine yazar; config değişip betik çalıştırılmazsa doğru metin yine görünür.
+function duyuruYaz(C, html, dosya) {
+  const d = C.duyuruSeridi || {};
+  const yeni = d.aktif && d.metin
+    ? `<aside class="duyuru" id="duyuru" aria-label="Duyuru"><p class="kap">${esc(d.metin)}</p></aside>`
+    : `<aside class="duyuru" id="duyuru" aria-label="Duyuru" hidden></aside>`;
+  const desen = /<aside class="duyuru" id="duyuru"[^>]*>[\s\S]*?<\/aside>/;
+  if (!desen.test(html)) throw new Error(`${dosya}: duyuru şeridi (<aside id="duyuru">) bulunamadı`);
+  return html.replace(desen, yeni);
+}
+
 // Ürünün sahne fotoğrafı (kendi fotoğrafı varsa o) — sayfadaki görselle aynı kaynaktan
 function urunGorseli(A, u) {
   const m = A.visual.sahne(u, u.renkler[0].hex, { buyuk: false }).match(/src="([^"]+)"/);
@@ -147,7 +160,7 @@ export function uret({ kok = KOK, ayar } = {}) {
     const ek = dosya === "index.html"
       ? [`<script type="application/ld+json">\n${magazaBilgisi(C, C.siteAdresi && C.siteAdresi + GENEL_GORSEL)}\n</script>`] : [];
     const blok = basBlogu(C, A, { ...s, aciklama: marka(s.aciklama), adres: dosya === "index.html" ? "" : dosya, gorsel: GENEL_GORSEL, ek });
-    cikti[dosya] = blokDegistir(satir(readFileSync(yol, "utf8")), blok, dosya);
+    cikti[dosya] = duyuruYaz(C, blokDegistir(satir(readFileSync(yol, "utf8")), blok, dosya), dosya);
   }
 
   // 2) ürün sayfaları: urun.html şablonundan
