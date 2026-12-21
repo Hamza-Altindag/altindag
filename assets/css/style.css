@@ -396,6 +396,37 @@ button.cip { font-family: inherit; color: inherit; }
 
 .bos-durum { text-align: center; padding: 60px 20px; color: var(--murekkep-2); }
 
+/* --- Küçük yardımcı sınıflar (HTML'de satır içi stil yerine) --- */
+.bolum.bitisik { padding-top: 0; }
+.bolum.yakin { padding-top: 20px; }
+.bolum.zeminli { background: var(--kagit); border-block: 1px solid var(--cizgi); }
+.ortali { text-align: center; }
+.soluk { color: var(--murekkep-2); }
+.giris-metin { max-width: 56ch; color: var(--murekkep-2); }
+.ortali .giris-metin { max-width: 50ch; margin-inline: auto; }
+.buton-satir { display: flex; gap: 10px; flex-wrap: wrap; }
+.ortali .buton-satir, .buton-satir.ortada { justify-content: center; }
+.bas-sifir { margin: 0; }
+.ara-baslik { margin-top: 22px; }
+.liste-sayi { font-size: .88rem; color: var(--murekkep-2); margin: -14px 0 20px; }
+.arac-not { font-size: .85rem; color: var(--murekkep-2); margin: .2rem 0 .8rem; }
+.kucuk-not { font-size: .8rem; color: var(--murekkep-2); }
+.olcu-arac .btn.wa { margin-top: 10px; }
+.olcu-arac.duz { border-style: solid; }
+.nav-panel a.tumu { grid-column: 1 / -1; color: var(--altin-koyu); font-weight: 600; }
+.ana-nav > a.btn { margin-left: .4rem; }
+.alt-slogan { font-size: .9rem; max-width: 32ch; }
+.alt-yil { font-size: .82rem; opacity: .7; }
+.alt-adres { opacity: .8; }
+.izgara.ust-hizali { align-items: start; }
+.serit-ozellik.tek { grid-template-columns: 1fr; }
+.iletisim-grid .kutu h2 { margin-top: 0; }
+.iletisim-grid .buton-satir { gap: 8px; margin-top: 18px; }
+.sosyal-satir { margin-top: 14px; display: flex; gap: 12px; font-size: .9rem; }
+.iletisim-grid .saat-liste { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; font-size: .92rem; }
+.iletisim-grid .saat-liste dt { color: var(--murekkep-2); }
+.iletisim-grid .saat-liste dd { margin: 0; }
+
 /* İçerik varsayılan olarak GÖRÜNÜR. Yalnızca JS aktifken gizleyip belirtiyoruz. */
 html.js .anim-yuksel { opacity: 0; transform: translateY(24px); transition: opacity .6s ease, transform .6s ease; }
 html.js .anim-yuksel.gorunur { opacity: 1; transform: none; }

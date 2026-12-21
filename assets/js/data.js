@@ -13,13 +13,12 @@
 
   /* --- Ortak nesne + erken yardımcılar (diğer dosyalar bunlara güvenir) -- */
   window.ALTINDAG = window.ALTINDAG || {};
-  if (!window.ALTINDAG.esc) {
-    window.ALTINDAG.esc = function (s) {
-      return String(s == null ? "" : s).replace(/[&<>"']/g, function (m) {
-        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m];
-      });
-    };
-  }
+  // HTML'e yazılan her metin bundan geçer; sitedeki tek tanım budur.
+  window.ALTINDAG.esc = function (s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (m) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m];
+    });
+  };
 
   /* --- Renk paleti (isim + hex). Modeller bu anahtarları kullanır. ------- */
   const P = {

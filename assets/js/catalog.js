@@ -76,7 +76,7 @@
           <div class="izgara k2">${katKart}</div>
         </div>
       </section>
-      <section class="bolum" style="padding-top:0">
+      <section class="bolum bitisik">
         <div class="kap">
           <div class="bolum-bas"><div><span class="etiket">Vitrin</span><h2>Öne çıkan modeller</h2></div>
           <a class="btn hayalet kucuk" href="#kategoriler">Tüm kategoriler</a></div>
@@ -124,11 +124,11 @@
           <a href="katalog.html?kat=${kat.key}">${esc(kat.ad)}</a>
           ${aktifTur ? `<span>/</span><b>${esc(aktifTur.ad)}</b>` : ""}</div>
         <h1>${esc(aktifTur ? aktifTur.ad : kat.ad)}</h1>
-        <p style="max-width:60ch;color:var(--murekkep-2)">${esc(aktifTur ? aktifTur.kisa : kat.kisa)}</p>
+        <p class="giris-metin">${esc(aktifTur ? aktifTur.kisa : kat.kisa)}</p>
       </div></section>
-      <section class="bolum" style="padding-top:18px"><div class="kap">
+      <section class="bolum yakin"><div class="kap">
         ${turBar}
-        <p style="font-size:.88rem;color:var(--murekkep-2);margin:-14px 0 20px">${liste.length} model listeleniyor · her modelde 5 renk</p>
+        <p class="liste-sayi">${liste.length} model listeleniyor · her modelde 5 renk</p>
         ${grid}
       </div></section>`;
     favDinle(kok);
@@ -153,7 +153,7 @@
         <a href="katalog.html?kat=${u.kategori}">${esc(u.kategoriAd)}</a><span>/</span>
         <a href="katalog.html?kat=${u.kategori}&tur=${u.tur}">${esc(u.turAd)}</a></div>
     </div></section>
-    <section class="bolum" style="padding-top:16px"><div class="kap urun-duzen">
+    <section class="bolum yakin"><div class="kap urun-duzen">
       <div>
         <div class="urun-sahne" id="sahne">${V.urun(u, u.renkler[0].hex, { buyuk: true, renkIndex: 0 })}</div>
         <div class="sahne-arac" id="sahneArac"></div>
@@ -174,7 +174,7 @@
           <div class="renk-adi" id="renkAdi">${esc(u.renkler[0].ad)}</div>
         </div>
 
-        <h3 style="margin-top:22px">Özellikler</h3>
+        <h3 class="ara-baslik">Özellikler</h3>
         <table class="ozellik-tab"><tbody>
           ${u.ozellikler.map(o => `<tr><th>${esc(o.etiket)}</th><td>${esc(o.deger)}</td></tr>`).join("")}
         </tbody></table>
@@ -196,8 +196,8 @@
         <div class="olcu-arac" id="olcuArac"></div>
       </div>
     </div></section>
-    <section class="bolum" style="padding-top:0"><div class="kap">
-      <div class="bolum-bas"><h2 style="margin:0">Benzer modeller</h2>
+    <section class="bolum bitisik"><div class="kap">
+      <div class="bolum-bas"><h2 class="bas-sifir">Benzer modeller</h2>
         <a class="btn hayalet kucuk" href="katalog.html?kat=${u.kategori}&tur=${u.tur}">Tüm ${esc(u.turAd)}</a></div>
       <div class="izgara k4" id="benzer"></div>
     </div></section>
@@ -234,7 +234,7 @@
 
     // sahne araç çubuğu: örnek fotoğraf / renk önizleme
     const arac = $("#sahneArac", kok);
-    const notStil = `style="font-size:.8rem;color:var(--murekkep-2)"`;
+    const notStil = `class="kucuk-not"`;
     function gorunumSec(oda) {
       odaGorunum = oda;
       arac.querySelectorAll("[data-oda]").forEach(x => {
@@ -284,7 +284,7 @@
   function olcuAraci(u) {
     if (u.olcuTipi === "perde") {
       return `<h4>Ölçü & kumaş yardımcısı</h4>
-      <p style="font-size:.85rem;color:var(--murekkep-2);margin:.2rem 0 .8rem">Yaklaşık değer verir — kesin ölçü için ücretsiz keşif yapıyoruz.</p>
+      <p class="arac-not">Yaklaşık değer verir — kesin ölçü için ücretsiz keşif yapıyoruz.</p>
       <div class="olcu-grid">
         <label>Pencere eni (cm)<input type="number" id="oEn" min="20" placeholder="ör. 200"></label>
         <label>Pencere boyu (cm)<input type="number" id="oBoy" min="20" placeholder="ör. 250"></label>
@@ -295,26 +295,26 @@
         <label>Model<input value="${esc(u.ad)}" readonly></label>
       </div>
       <div class="olcu-cikti" id="oCikti">Ölçüleri girin, yaklaşık kumaş miktarını hesaplayalım.</div>
-      <a class="btn wa kucuk" id="oWa" href="#" target="_blank" rel="noopener" style="margin-top:10px">Bu ölçülerle bilgi al</a>`;
+      <a class="btn wa kucuk" id="oWa" href="#" target="_blank" rel="noopener">Bu ölçülerle bilgi al</a>`;
     }
     if (u.olcuTipi === "hali" || u.olcuTipi === "hazir") {
       return `<h4>Halı ölçü yardımcısı</h4>
-      <p style="font-size:.85rem;color:var(--murekkep-2);margin:.2rem 0 .8rem">Oda ölçünüze göre uygun standart boyu öneririz.</p>
+      <p class="arac-not">Oda ölçünüze göre uygun standart boyu öneririz.</p>
       <div class="olcu-grid">
         <label>Oda / alan eni (cm)<input type="number" id="oEn" min="50" placeholder="ör. 300"></label>
         <label>Oda / alan boyu (cm)<input type="number" id="oBoy" min="50" placeholder="ör. 400"></label>
       </div>
       <div class="olcu-cikti" id="oCikti">Ölçüleri girin, uygun halı boyunu önerelim.</div>
-      <a class="btn wa kucuk" id="oWa" href="#" target="_blank" rel="noopener" style="margin-top:10px">Önerilen boyla bilgi al</a>`;
+      <a class="btn wa kucuk" id="oWa" href="#" target="_blank" rel="noopener">Önerilen boyla bilgi al</a>`;
     }
     if (u.olcuTipi === "adet") {
       return `<h4>Kaç kişilik?</h4>
       <div class="olcu-grid">
         <label>Kişi sayısı<input type="number" id="oKisi" min="1" placeholder="ör. 6"></label>
-        <label>&nbsp;<span style="font-size:.8rem;color:var(--murekkep-2)">Takımlar 6'lı satılır.</span></label>
+        <label>&nbsp;<span class="kucuk-not">Takımlar 6'lı satılır.</span></label>
       </div>
       <div class="olcu-cikti" id="oCikti">Kişi sayısını girin, kaç takım gerektiğini hesaplayalım.</div>
-      <a class="btn wa kucuk" id="oWa" href="#" target="_blank" rel="noopener" style="margin-top:10px">Bu adetle bilgi al</a>`;
+      <a class="btn wa kucuk" id="oWa" href="#" target="_blank" rel="noopener">Bu adetle bilgi al</a>`;
     }
     if (u.olcuTipi === "yatak") {
       return `<h4>Ölçü yardımcısı</h4>
@@ -326,7 +326,7 @@
         <label>Adet<input type="number" id="oAdet" min="1" value="1"></label>
       </div>
       <div class="olcu-cikti" id="oCikti">Seçiminize göre uygun ölçüyü önerelim.</div>
-      <a class="btn wa kucuk" id="oWa" href="#" target="_blank" rel="noopener" style="margin-top:10px">Bu bilgiyle sor</a>`;
+      <a class="btn wa kucuk" id="oWa" href="#" target="_blank" rel="noopener">Bu bilgiyle sor</a>`;
     }
     if (u.olcuTipi === "secim" && u.olcuSecenek) {
       const s = u.olcuSecenek;
@@ -336,7 +336,7 @@
         <label>Adet<input type="number" id="oAdet" min="1" value="1"></label>
       </div>
       <div class="olcu-cikti" id="oCikti">Seçiminizi yapın, mesajınızı hazırlayalım.</div>
-      <a class="btn wa kucuk" id="oWa" href="#" target="_blank" rel="noopener" style="margin-top:10px">Bu bilgiyle sor</a>`;
+      <a class="btn wa kucuk" id="oWa" href="#" target="_blank" rel="noopener">Bu bilgiyle sor</a>`;
     }
     return "";
   }
@@ -419,11 +419,11 @@
       }).join("\n• ");
       const waMsg = () => `${CFG.bilgiAl.favoriMesajBasi}\n• ${satirlar}` + (ilce ? `\nİlçem: ${ilce}` : "");
       kok.innerHTML = `<section class="bolum"><div class="kap">
-        <div class="bolum-bas"><div><span class="etiket">Liste</span><h1 style="margin:0">İlgilendiklerim (${urunler.length})</h1></div>
+        <div class="bolum-bas"><div><span class="etiket">Liste</span><h1 class="bas-sifir">İlgilendiklerim (${urunler.length})</h1></div>
         <div class="fav-gonder">
           <label class="fav-ilce">İlçeniz <span>(isteğe bağlı, mesaja eklenir)</span>
             <input id="favIlce" maxlength="60" placeholder="Ör. Merkez" value="${esc(ilce)}"></label>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <div class="buton-satir">
             <a class="btn wa" id="favWa" href="${A.wa(waMsg())}" target="_blank" rel="noopener">Hepsini WhatsApp'tan sor</a>
             <button class="btn hayalet kucuk" id="favTemizle">Listeyi temizle</button>
           </div>
