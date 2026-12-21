@@ -6,7 +6,8 @@
   "scripts": {
     "sunucu": "node araclar/sunucu.mjs",
     "test": "playwright test",
-    "sayfalar": "node araclar/sayfalari-uret.mjs"
+    "sayfalar": "node araclar/sayfalari-uret.mjs",
+    "sayfalar:kontrol": "node araclar/sayfalari-uret.mjs --kontrol"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
