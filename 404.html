@@ -3,8 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- uret:bas · araclar/sayfalari-uret.mjs yazar, elle değiştirmeyin -->
 <title>Sayfa bulunamadı — Altındağ</title>
 <meta name="robots" content="noindex">
+<!-- /uret:bas -->
+<script>
+  // Sayfası henüz üretilmemiş bir ürün istenirse (yeni eklendi, "npm run sayfalar" çalıştırılmadı)
+  // 404 göstermek yerine ürünü dinamik ürün sayfasında aç.
+  (function () {
+    var m = location.pathname.match(/^(.*\/)urun\/([^\/]+)\.html$/);
+    if (m) location.replace(m[1] + "urun.html?sayfa=" + encodeURIComponent(m[2]));
+  })();
+</script>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#2b2620">
 <link rel="preload" href="assets/fonts/playfair-latin.woff2" as="font" type="font/woff2" crossorigin>

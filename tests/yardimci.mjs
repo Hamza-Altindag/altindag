@@ -7,6 +7,7 @@ export const SAYFALAR = [
   ["katalog", "katalog.html?kat=perde"],
   ["ürün (perde)", "urun.html?id=perde--fon--kadife-fon"],
   ["ürün (halı)", "urun.html?id=hali--kislik--desenli-kislik"],
+  ["ürün (üretilmiş sayfa)", "urun/kadife-fon.html"],
   ["hakkımızda", "hakkimizda.html"],
   ["iletişim", "iletisim.html"],
   ["ilgilendiklerim", "favoriler.html"],

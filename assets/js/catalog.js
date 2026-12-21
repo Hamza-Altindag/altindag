@@ -28,10 +28,10 @@
     return `<article class="kart anim-yuksel" data-id="${u.id}">
       ${vitrinde(u) ? '<span class="rozet">Öne çıkan</span>' : ""}
       <button type="button" class="fav-btn${aktif}" data-fav="${u.id}" aria-label="${esc(u.ad)}: ilgilendiklerime ekle" aria-pressed="${!!aktif}">${kalpSVG}</button>
-      <a class="kart-gorsel" href="urun.html?id=${encodeURIComponent(u.id)}" tabindex="-1" aria-hidden="true">${V.urun(u, u.renkler[0].hex, { scene: u.one ? true : false, alt: "" })}</a>
+      <a class="kart-gorsel" href="${u.sayfa}" tabindex="-1" aria-hidden="true">${V.urun(u, u.renkler[0].hex, { scene: u.one ? true : false, alt: "" })}</a>
       <div class="kart-govde">
         <span class="tur">${esc(u.turAd)}</span>
-        <h3><a href="urun.html?id=${encodeURIComponent(u.id)}">${esc(u.ad)}</a></h3>
+        <h3><a href="${u.sayfa}">${esc(u.ad)}</a></h3>
         <p class="not">${esc(u.malzeme)}</p>
         <div class="kart-renkler"><span class="gizli">Renkler: ${u.renkler.map(r => esc(r.ad)).join(", ")}</span>${u.renkler.map(r => `<i style="background:${r.hex}" title="${esc(r.ad)}" aria-hidden="true"></i>`).join("")}</div>
       </div>
@@ -106,7 +106,7 @@
     const bulunan = A.kategoriler.find(k => k.key === katKey);
     // Adresteki kategori yanlışsa sessizce "Perde"yi göstermek yerine bunu söyle.
     if (katKey && !bulunan) {
-      document.title = `Kategori bulunamadı — ${CFG.marka}`;
+      document.title = A.sayfaBasligi("Kategori bulunamadı");
       kok.innerHTML = `<div class="kap bos-durum"><h1>Kategori bulunamadı</h1><p><a class="btn" href="urunler.html">Ürünlere dön</a></p></div>`;
       return;
     }
@@ -114,7 +114,7 @@
     const gecerliTur = kat.turler.find(t => t.key === turKey);
     if (!gecerliTur) turKey = null;
 
-    document.title = `${kat.ad}${gecerliTur ? " · " + gecerliTur.ad : ""} — ${CFG.marka}`;
+    document.title = A.sayfaBasligi(`${kat.ad}${gecerliTur ? " · " + gecerliTur.ad : ""}`);
 
     const turBar = `<div class="turler-bar">
       <a href="katalog.html?kat=${kat.key}" ${!turKey ? 'aria-current="page"' : ""}>Tümü</a>
@@ -150,9 +150,18 @@
      ============================================================= */
   function urunSayfasi() {
     const kok = $("#urun-kok"); if (!kok) return;
-    const u = A.urunBul(qs.get("id"));
+    // Ürün üç yoldan gelir: üretilmiş sayfa (body data-urun), eski adres (?id=)
+    // ya da 404 sayfasının yönlendirmesi (?sayfa=, üretilmemiş yeni ürün için)
+    const sayfaAdi = qs.get("sayfa");
+    const u = A.urunBul(document.body.dataset.urun || qs.get("id"))
+      || (sayfaAdi ? A.urunler.find(x => x.sayfa === "urun/" + sayfaAdi + ".html") : null);
     if (!u) { kok.innerHTML = `<div class="kap bos-durum"><h1>Ürün bulunamadı</h1><p><a class="btn" href="urunler.html">Ürünlere dön</a></p></div>`; return; }
-    document.title = `${u.ad} · ${u.turAd} — ${CFG.marka}`;
+    document.title = A.sayfaBasligi(`${u.ad} · ${u.turAd}`);
+    // eski adresle açılsa da arama motoru ürünün kendi sayfasını esas alsın
+    if (CFG.siteAdresi && !document.querySelector('link[rel="canonical"]')) {
+      const c = document.createElement("link"); c.rel = "canonical"; c.href = CFG.siteAdresi + u.sayfa;
+      document.head.appendChild(c);
+    }
 
     let renkIndex = 0;
     let odaGorunum = true;

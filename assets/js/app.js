@@ -103,6 +103,10 @@
     // "İçeriğe geç" bağlantısının hedefi
     const main = document.querySelector("main");
     if (main && !main.id) { main.id = "icerik"; main.tabIndex = -1; }
+    header.querySelector(".atla").addEventListener("click", (e) => {
+      if (!main) return;
+      e.preventDefault(); main.focus(); main.scrollIntoView();
+    });
 
     const mount = document.getElementById("site-ust");
     (mount || document.body).insertBefore(header, mount ? null : document.body.firstChild);

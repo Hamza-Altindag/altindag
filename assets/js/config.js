@@ -12,6 +12,13 @@ window.ALTINDAG_CONFIG = {
   slogan: "Evinizin dokusu, perdeden halıya, sofradan yatak odasına.",
   kurulusYili: 1998,
 
+  /* --- Yayın adresi ve konum (sayfa üretme betiği de kullanır) -------------- */
+  // Site yayına alınınca tam adresi yazın, sonda "/" olsun. Örn: "https://alanadi.com.tr/"
+  // Doluysa link önizleme görseli, canonical etiketi ve sitemap.xml üretilir. Değişince: npm run sayfalar
+  siteAdresi: "",
+  // Sayfa başlıklarına eklenir: "… — Altındağ | Merkez, Kayseri". Boşsa eklenmez.
+  konum: { ilce: "", sehir: "" },
+
   /* --- İletişim (PLACEHOLDER — gerçek bilgilerle değiştirin) -------------- */
   iletisim: {
     // WhatsApp numarası: ülke kodu + numara, SADECE rakam. Örn: 905XXXXXXXXX

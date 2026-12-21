@@ -559,6 +559,24 @@
 
   window.ALTINDAG.katalog = KATALOG;
   window.ALTINDAG.kategoriler = kategoriler;
+  // Her ürünün kendi sayfası: urun/<model-adı>.html (araclar/sayfalari-uret.mjs üretir).
+  // Aynı model adı iki türde geçerse ikincisinin başına tür adı eklenir.
+  const kullanilan = {};
+  urunler.forEach(u => {
+    let ad = u.id.split("--").pop();
+    if (kullanilan[ad]) ad = u.tur + "-" + ad;
+    kullanilan[ad] = true;
+    u.sayfa = "urun/" + ad + ".html";
+  });
+
+  // Sayfa başlığı: "Kadife Fon · Fon Perde — Altındağ | Merkez, Kayseri" (konum config.js'te doluysa)
+  window.ALTINDAG.sayfaBasligi = function (metin, markaOnce) {
+    const C = window.ALTINDAG_CONFIG || {}, k = C.konum || {};
+    const yer = [k.ilce, k.sehir].filter(Boolean).join(", ");
+    const govde = markaOnce ? `${C.marka} — ${metin}` : `${metin} — ${C.marka}`;
+    return yer ? `${govde} | ${yer}` : govde;
+  };
+
   window.ALTINDAG.urunler = urunler;
   window.ALTINDAG.urunBul = (id) => urunler.find(u => u.id === id) || null;
   window.ALTINDAG.slug = slug;
