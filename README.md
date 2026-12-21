@@ -2,7 +2,7 @@
 
 > Altındağ mağazasının dijital vitrini: perde, halı, züccaciye ve ev tekstili ürünlerini telefondan ya da bilgisayardan gezmek, renkleri denemek, beğenilenleri listeleyip **WhatsApp'tan fiyat sormak** için.
 
-**Durum:** geliştiriliyor (Ünite 4) · **Platform:** web, statik site · **Teknoloji:** HTML, CSS, JavaScript · Testler: Node, Playwright
+**Durum:** Ünite 4 tamamlandı, yayın bekliyor · **Platform:** web, statik site · **Teknoloji:** HTML, CSS, JavaScript · Testler: Node, Playwright
 
 Klasik e-ticaret **değildir**: sepet ve ödeme yoktur. Amaç mağazayı tanıtmak ve müşteriyi WhatsApp'a, telefona ya da mağazaya getirmektir.
 
@@ -47,7 +47,7 @@ Klasik e-ticaret **değildir**: sepet ve ödeme yoktur. Amaç mağazayı tanıtm
 | 1 | Hata düzeltmeleri | ✅ | `v0.2-unite1` |
 | 2 | Gerçek fotoğraflar ve renk önizleme | ✅ | `v0.3-unite2` |
 | 3 | WhatsApp yolu: mesajlar, keşif formu, telefonda kısa yol | ✅ | `v0.4-unite3` |
-| 4 | Görünürlük ve kalite: ürün sayfaları, erişilebilirlik, yazı tipleri, koyu tema, testler | ⏳ | — |
+| 4 | Görünürlük ve kalite: ürün sayfaları, erişilebilirlik, yazı tipleri, koyu tema, testler | ✅ | `v0.5-unite4` |
 
 ## Depo yapısı
 
