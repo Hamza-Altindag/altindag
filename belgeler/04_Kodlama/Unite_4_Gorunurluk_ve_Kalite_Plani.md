@@ -18,6 +18,15 @@ Her maddede bir önerilen seçenek var. Boş bıraktığın maddede önerileni u
 | K6 | **Kayan duyuru şeridi.** Telefonda durdurulamıyor ve okunması zor. | **A)** Kaymayan, kısa tek bir cümle. **B)** Kaymaya devam eder, yanına durdurma düğmesi eklenir. | **A** |
 | K7 | **`GELISTIRME-GUNLUGU.md`.** Başkası için yazılmış bir rapor gibi okunuyor, bilgisayarındaki klasör yolunu ve başka bir projenin adını içeriyor. | **A)** Depodan çıkar. Aynı bilgiyi README ve `belgeler/` zaten veriyor. **B)** Birinci tekil şahısla yeniden yaz. | **A**. Dosya git geçmişinde kalır, yalnız güncel hâlden çıkar. |
 
+### EK (21.12.2026): kararlar
+
+K1, K3, K4, K5, K6 ve K7'de önerilen seçenek onaylandı. K2 beklemede: site şimdilik yayına alınmayacak. Bu yüzden:
+
+- `config.js` içinde `siteAdresi` alanı boş kalır.
+- Betik, adres boşken ürün sayfalarını yine üretir: her sayfanın kendi başlığı ve açıklaması olur. `og:image`, `canonical`, `og:url` ve `sitemap.xml` ise tam adres istediği için o zaman eklenmez.
+- Adres girilip betik bir kez çalıştırılınca bunlar da üretilir. Testler iki durumu da dener.
+- README'ye canlı demo linki yayına alınınca konur.
+
 ## Kapsam
 
 | Konu | Değer | Karar |
