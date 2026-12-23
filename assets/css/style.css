@@ -209,8 +209,10 @@ main:focus { outline: none; }
 .hero-gorsel .hg:nth-child(3) { bottom: 0; left: 12%; transform: rotate(-2deg); z-index: 2; width: 56%; }
 @media (max-width: 900px) {
   .hero-ic { grid-template-columns: 1fr; }
-  /* telefonda üç kart yerine tek, düz fotoğraf */
-  .hero-gorsel { height: auto; }
+  /* iki düğme 390 px telefonda yan yana sığsın: eski boşlukta 0,1 px pay kalıyor, yazı tipi yüklenirken alt alta düşüyordu */
+  .hero .cta { gap: .6rem; }
+  /* telefonda üç kart yerine tek, düz fotoğraf; yeri JS doldurmadan önce ayrılır, altındaki bölüm aşağı kaymaz */
+  .hero-gorsel { height: auto; aspect-ratio: 16 / 10; }
   .hero-gorsel .hg { position: relative; inset: auto; width: 100%; aspect-ratio: 16 / 10; transform: none; border-width: 3px; }
   .hero-gorsel .hg:nth-child(1) { transform: none; }
   .hero-gorsel .hg:not(:first-child) { display: none; }

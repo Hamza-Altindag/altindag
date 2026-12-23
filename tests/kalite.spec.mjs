@@ -94,6 +94,24 @@ const CLS_OLC = `new Promise((bitir) => {
   setTimeout(() => bitir({ cls: +toplam.toFixed(3), kayan: kayan.slice(0, 6) }), 600);
 })`;
 
+// Yavaş telefon: sayfa betikler ve yazı tipleri gelmeden boyanır; önceden yeri ayrılmamış her şey burada kayar
+test.describe("düzen kayması (yavaş telefon)", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+  for (const adres of ["index.html", "katalog.html?kat=perde", "urun/kadife-fon.html", "iletisim.html", "hakkimizda.html"]) {
+    test(`${adres}: CLS < 0,1`, async ({ page }) => {
+      const cdp = await page.context().newCDPSession(page);
+      await cdp.send("Network.enable");
+      await cdp.send("Network.emulateNetworkConditions", { offline: false, latency: 60, downloadThroughput: 1.6e6, uploadThroughput: 7e5 });
+      await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+      await page.goto(adres);
+      await page.waitForLoadState("load");
+      await page.waitForTimeout(800);
+      const { cls, kayan } = await page.evaluate(CLS_OLC);
+      expect(cls, "kayan öğeler: " + kayan.join(" | ")).toBeLessThan(0.1);
+    });
+  }
+});
+
 for (const [genislik, ad] of [[1280, "masaüstü"], [390, "telefon"]]) {
   test.describe(`düzen kayması (${ad})`, () => {
     test.use({ viewport: { width: genislik, height: genislik < 768 ? 844 : 800 } });
