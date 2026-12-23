@@ -6,13 +6,16 @@
 <!-- uret:bas · araclar/sayfalari-uret.mjs yazar, elle değiştirmeyin -->
 <title>Sayfa bulunamadı — Altındağ</title>
 <meta name="robots" content="noindex">
+<base href="/">
 <!-- /uret:bas -->
 <script>
   // Sayfası henüz üretilmemiş bir ürün istenirse (yeni eklendi, "npm run sayfalar" çalıştırılmadı)
   // 404 göstermek yerine ürünü dinamik ürün sayfasında aç.
+  // Adresten yalnız ürün adı alınır; hedef yukarıdaki <base> ile sitenin kökünden çözülür. Adresin başı
+  // hedefe konursa "//baska-site.com/urun/x.html" ziyaretçiyi başka siteye götürürdü.
   (function () {
-    var m = location.pathname.match(/^(.*\/)urun\/([^\/]+)\.html$/);
-    if (m) location.replace(m[1] + "urun.html?sayfa=" + encodeURIComponent(m[2]));
+    var m = location.pathname.match(/\/urun\/([a-z0-9-]+)\.html$/);
+    if (m) location.replace("urun.html?sayfa=" + m[1]);
   })();
 </script>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">

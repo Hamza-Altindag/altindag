@@ -10,6 +10,7 @@
 //   - Duyuru şeridinin metni (config.js → duyuruSeridi).
 //   - Her sayfanın <!-- uret:bas --> bloğu: başlık, açıklama, Open Graph etiketleri; ana sayfada
 //     mağaza bilgisi (schema.org HomeGoodsStore).
+//   - 404.html'nin <base> etiketi: sitenin kökü (config.js → siteAdresi'nin yolu; boşsa "/").
 //   - robots.txt, sitemap.xml (yalnız config.js → siteAdresi doluysa).
 //
 // Bilgilerin tek kaynağı config.js ve data.js'tir; betik bu dosyaları tarayıcıdaki gibi çalıştırır.
@@ -98,6 +99,9 @@ function magazaBilgisi(C, gorsel) {
   return JSON.stringify(veri, null, 2).replace(/</g, "\\u003c");
 }
 
+// 404 sayfası her adreste (ör. /a/b/c.html) açılabilir; göreli bağlantılar sitenin kökünden çözülmeli
+const siteKoku = (C) => C.siteAdresi ? new URL(C.siteAdresi).pathname : "/";
+
 /* --- <head> bloğu -------------------------------------------------------------- */
 function basBlogu(C, A, { baslik, markaOnce, aciklama, adres, gorsel, gizli, tur, ek }) {
   const tam = (yol) => C.siteAdresi ? C.siteAdresi + yol : null;
@@ -158,7 +162,8 @@ export function uret({ kok = KOK, ayar } = {}) {
   for (const [dosya, s] of Object.entries(SAYFALAR)) {
     const yol = join(kok, dosya);
     const ek = dosya === "index.html"
-      ? [`<script type="application/ld+json">\n${magazaBilgisi(C, C.siteAdresi && C.siteAdresi + GENEL_GORSEL)}\n</script>`] : [];
+      ? [`<script type="application/ld+json">\n${magazaBilgisi(C, C.siteAdresi && C.siteAdresi + GENEL_GORSEL)}\n</script>`]
+      : dosya === "404.html" ? [`<base href="${esc(siteKoku(C))}">`] : [];
     const blok = basBlogu(C, A, { ...s, aciklama: marka(s.aciklama), adres: dosya === "index.html" ? "" : dosya, gorsel: GENEL_GORSEL, ek });
     cikti[dosya] = duyuruYaz(C, blokDegistir(satir(readFileSync(yol, "utf8")), blok, dosya), dosya);
   }
