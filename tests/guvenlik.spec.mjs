@@ -1,5 +1,7 @@
 // Güvenlik: 404 sayfasının yönlendirmesi, yerel sunucu, içerik güvenlik politikası.
 import { test, expect } from "@playwright/test";
+import { networkInterfaces } from "node:os";
+import { connect } from "node:net";
 import { uret } from "../araclar/sayfalari-uret.mjs";
 
 /* --- 404 sayfası ----------------------------------------------------------- */
@@ -31,5 +33,29 @@ test.describe("404 sayfası", () => {
   test("site bir alt klasörde yayınlanırsa kök adres ona göre yazılır", () => {
     expect(uret({ ayar: { siteAdresi: "" } })["404.html"]).toContain('<base href="/">');
     expect(uret({ ayar: { siteAdresi: "https://ornek.github.io/altindag/" } })["404.html"]).toContain('<base href="/altindag/">');
+  });
+});
+
+/* --- Yerel sunucu ----------------------------------------------------------- */
+test.describe("yerel sunucu", () => {
+  test("yalnız sitenin dosyalarını verir", async ({ request }) => {
+    for (const yol of ["", "index.html", "robots.txt", "urun/kadife-fon.html", "assets/js/config.js"]) expect((await request.get(yol)).status(), yol).toBe(200);
+    for (const yol of [".git/config", ".gitignore", "belgeler/ONAYLAR.md", "BELGELER/ONAYLAR.md", "belgeler./ONAYLAR.md", "package.json", "README.md", "tests/yardimci.mjs",
+      "node_modules/@playwright/test/package.json", "assets/%2e%2e/.git/config", "assets/..%2f.git/config", "assets/..%5c.git%5cconfig", "assets/%2e%2e%5cpackage.json"]) {
+      expect((await request.get(yol)).status(), yol).toBe(404);
+    }
+  });
+
+  test("ağ adresinden bağlanılamaz", async ({ baseURL }) => {
+    const adres = Object.values(networkInterfaces()).flat().find(a => a.family === "IPv4" && !a.internal)?.address;
+    test.skip(!adres, "ağ bağlantısı yok");
+    const port = Number(new URL(baseURL).port);
+    const acildi = await new Promise(bitir => {
+      const s = connect({ host: adres, port, timeout: 1500 });
+      s.on("connect", () => { s.destroy(); bitir(true); });
+      s.on("error", () => bitir(false));
+      s.on("timeout", () => { s.destroy(); bitir(false); });
+    });
+    expect(acildi).toBe(false);
   });
 });

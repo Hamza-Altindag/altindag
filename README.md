@@ -93,10 +93,16 @@ Node kuruluysa (önerilen; eksik sayfada 404 sayfasını da doğru gösterir):
 npm run sunucu        # http://localhost:8080
 ```
 
+Sunucu yalnız kendi bilgisayarınızdan açılır ve yalnız sitenin dosyalarını verir. Siteyi aynı ağdaki bir telefonda denemek için:
+
+```bash
+npm run sunucu -- --ag
+```
+
 Python ile:
 
 ```bash
-python -m http.server 8080
+python -m http.server 8080 --bind 127.0.0.1
 ```
 
 Sonra tarayıcıda <http://localhost:8080> adresini açın.
