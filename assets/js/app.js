@@ -197,14 +197,16 @@
   function buildDuyuru() {
     const box = document.getElementById("duyuru");
     if (!box) return;
-    const d = CFG.duyuruSeridi;
-    if (!d || !d.aktif || !d.metin) { box.hidden = true; return; }
-    box.innerHTML = `<p class="kap">${esc(d.metin)}</p>`;
+    const metin = A.duyuruMetni();
+    if (!metin) { box.hidden = true; return; }
+    box.innerHTML = `<p class="kap">${esc(metin)}</p>`;
     box.hidden = false;
   }
 
   /* --- başlat -------------------------------------------------- */
   function init() {
+    // keşifle ilgili hazır bölümler (HTML'de data-kesif); sayfa üretme betiği de aynısını yazar
+    document.querySelectorAll("[data-kesif]").forEach(e => { e.hidden = !A.kesifVar(); });
     buildDuyuru();
     buildHeader();
     buildFooter();

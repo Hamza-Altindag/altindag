@@ -11,7 +11,7 @@
   const A = window.ALTINDAG;
   const CFG = window.ALTINDAG_CONFIG;
   const esc = A.esc;
-  const kesifVar = () => !!(CFG.kesif && CFG.kesif.aktif);
+  const kesifVar = A.kesifVar;
 
   /* --- akış düğümleri ------------------------------------------------ */
   const NODES = {
@@ -93,7 +93,7 @@
         `🏬 <b>${esc(CFG.marka)}</b>`,
         `${esc(CFG.kurulusYili)} yılından bu yana perde, halı, züccaciye ve ev tekstilinde; kaliteyi, doğru ürünü ve dürüst fiyatı bir araya getiriyoruz.`,
         "Bu site, mağazamızın vitrinini cebinize taşır: ürünleri inceleyin, renkleri deneyin, beğendiklerinizi listeleyin — fiyat için bize yazın.",
-        "Ücretsiz keşif, ölçü ve montaj (perde) hizmeti veriyoruz."
+        kesifVar() ? "Ücretsiz keşif, ölçü ve montaj (perde) hizmeti veriyoruz." : "Perdede ölçü ve montaj hizmeti veriyoruz."
       ],
       secenekler: [
         { e: "Hakkımızda sayfası", url: () => "hakkimizda.html" },

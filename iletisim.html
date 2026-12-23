@@ -53,7 +53,7 @@
     </div>
   </div></section>
 
-  <section class="bolum bitisik" id="kesif"><div class="kap">
+  <section class="bolum bitisik" id="kesif" data-kesif><div class="kap">
     <div class="kesif-kutu anim-yuksel">
       <div>
         <span class="etiket">Ücretsiz keşif</span>
@@ -64,7 +64,7 @@
       </div>
       <form class="olcu-grid kesif-form" id="kesifForm" autocomplete="off">
         <label class="tam">İlçe / mahalle
-          <input name="ilce" required maxlength="80" placeholder="Ör. Merkez, Cumhuriyet Mah.">
+          <input name="ilce" required pattern=".*\S.*" title="İlçe ya da mahalle yazın" maxlength="80" placeholder="Ör. Merkez, Cumhuriyet Mah.">
         </label>
         <label>Ürün
           <select name="urun"></select>

@@ -20,6 +20,17 @@
     });
   };
 
+  // Ücretsiz keşif hizmeti açık mı (config.js → kesif.aktif); sitedeki bütün keşif yazıları buna bakar
+  window.ALTINDAG.kesifVar = function () {
+    const k = (window.ALTINDAG_CONFIG || {}).kesif;
+    return !!(k && k.aktif);
+  };
+  // Duyuru şeridinin metni; şerit kapalıysa ya da metin yoksa boş (app.js ve sayfa üretme betiği kullanır)
+  window.ALTINDAG.duyuruMetni = function () {
+    const d = (window.ALTINDAG_CONFIG || {}).duyuruSeridi || {};
+    return d.aktif ? [d.metin, window.ALTINDAG.kesifVar() && d.kesifMetni].filter(Boolean).join(" • ") : "";
+  };
+
   /* --- Renk paleti (isim + hex). Modeller bu anahtarları kullanır. ------- */
   const P = {
     kar:      { ad: "Kar Beyazı",   hex: "#f5f2ec" },
@@ -504,7 +515,9 @@
     if (katKey === "perde") {
       return `${m.ad}, ${m.malzeme} kullanılarak üretilmiş ${m.uslup} bir ${dirEki(tur.ad.toLocaleLowerCase("tr"))}. ` +
         `Pencerenizin ölçüsüne (en ve boy) göre dikilir; pile sıklığı ve model detayları isteğinize göre ayarlanır. ` +
-        `${renkAdlari} renk seçenekleriyle mevcuttur. Mağazamızda kumaşa dokunabilir, ışıkta rengini görebilir ve ücretsiz keşif isteyebilirsiniz.`;
+        `${renkAdlari} renk seçenekleriyle mevcuttur. ` + (window.ALTINDAG.kesifVar()
+          ? `Mağazamızda kumaşa dokunabilir, ışıkta rengini görebilir ve ücretsiz keşif isteyebilirsiniz.`
+          : `Mağazamızda kumaşa dokunabilir ve ışıkta rengini görebilirsiniz.`);
     }
     if (katKey === "hali") {
       return `${m.ad}, ${m.malzeme} ipliğiyle dokunmuş ${m.uslup} bir halıdır. ` +

@@ -10,7 +10,7 @@
   const V = A.visual;
   const qs = new URLSearchParams(location.search);
   const $ = (s, r = document) => r.querySelector(s);
-  const kesifVar = () => !!(CFG.kesif && CFG.kesif.aktif);
+  const kesifVar = A.kesifVar;
 
   const kalpSVG = `<svg viewBox="0 0 24 24"><path d="M12 21s-7-4.6-9.5-9C1 9 2.5 5.5 6 5.5c2 0 3.3 1.2 4 2.3.7-1.1 2-2.3 4-2.3 3.5 0 5 3.5 3.5 6.5C19 16.4 12 21 12 21z"/></svg>`;
 

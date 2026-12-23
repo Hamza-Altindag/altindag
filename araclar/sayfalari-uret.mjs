@@ -51,11 +51,12 @@ const satir = (s) => s.replace(/\r\n/g, "\n");
 function siteyiYukle(kok, ayar = {}) {
   const window = {};
   const ctx = vm.createContext({ window, console });
-  for (const f of ["config.js", "data.js", "visuals.js"]) {
-    vm.runInContext(readFileSync(join(kok, "assets/js", f), "utf8"), ctx, { filename: f });
-  }
+  const calistir = (f) => vm.runInContext(readFileSync(join(kok, "assets/js", f), "utf8"), ctx, { filename: f });
+  calistir("config.js");
   const C = window.ALTINDAG_CONFIG;
-  Object.assign(C, ayar);   // testler site adresini buradan değiştirir
+  Object.assign(C, ayar);   // testler ayarları buradan değiştirir; ürün metinleri de ayara baktığı için data.js'ten önce
+  calistir("data.js");
+  calistir("visuals.js");
   return { C, A: window.ALTINDAG };
 }
 
@@ -135,15 +136,18 @@ function blokDegistir(html, blok, dosya) {
 
 // Duyuru şeridi HTML'e hazır yazılır: JavaScript sonradan doldurursa (telefonda iki satır) sayfa aşağı kayar.
 // app.js aynı metni yine yazar; config değişip betik çalıştırılmazsa doğru metin yine görünür.
-function duyuruYaz(C, html, dosya) {
-  const d = C.duyuruSeridi || {};
-  const yeni = d.aktif && d.metin
-    ? `<aside class="duyuru" id="duyuru" aria-label="Duyuru"><p class="kap">${esc(d.metin)}</p></aside>`
+function duyuruYaz(A, html, dosya) {
+  const metin = A.duyuruMetni();
+  const yeni = metin
+    ? `<aside class="duyuru" id="duyuru" aria-label="Duyuru"><p class="kap">${esc(metin)}</p></aside>`
     : `<aside class="duyuru" id="duyuru" aria-label="Duyuru" hidden></aside>`;
   const desen = /<aside class="duyuru" id="duyuru"[^>]*>[\s\S]*?<\/aside>/;
   if (!desen.test(html)) throw new Error(`${dosya}: duyuru şeridi (<aside id="duyuru">) bulunamadı`);
   return html.replace(desen, yeni);
 }
+
+// Keşif hizmeti kapalıysa keşif bölümleri HTML'de de gizli gelir
+const kesifYaz = (A, html) => html.replace(/ data-kesif(?: hidden)?(?=[ >])/g, A.kesifVar() ? " data-kesif" : " data-kesif hidden");
 
 // Ürünün sahne fotoğrafı (kendi fotoğrafı varsa o) — sayfadaki görselle aynı kaynaktan
 function urunGorseli(A, u) {
@@ -165,7 +169,7 @@ export function uret({ kok = KOK, ayar } = {}) {
       ? [`<script type="application/ld+json">\n${magazaBilgisi(C, C.siteAdresi && C.siteAdresi + GENEL_GORSEL)}\n</script>`]
       : dosya === "404.html" ? [`<base href="${esc(siteKoku(C))}">`] : [];
     const blok = basBlogu(C, A, { ...s, aciklama: marka(s.aciklama), adres: dosya === "index.html" ? "" : dosya, gorsel: GENEL_GORSEL, ek });
-    cikti[dosya] = duyuruYaz(C, blokDegistir(satir(readFileSync(yol, "utf8")), blok, dosya), dosya);
+    cikti[dosya] = kesifYaz(A, duyuruYaz(A, blokDegistir(satir(readFileSync(yol, "utf8")), blok, dosya), dosya));
   }
 
   // 2) ürün sayfaları: urun.html şablonundan

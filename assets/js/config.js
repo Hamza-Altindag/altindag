@@ -48,7 +48,9 @@ window.ALTINDAG_CONFIG = {
   /* --- Ana sayfa kampanya / duyuru şeridi -------------------------------- */
   duyuruSeridi: {
     aktif: true,
-    metin: "Yeni sezon perde ve kışlık halı koleksiyonu mağazamızda • Ücretsiz keşif ve ölçü"
+    metin: "Yeni sezon perde ve kışlık halı koleksiyonu mağazamızda",
+    // yalnız kesif.aktif: true iken metnin sonuna " • " ile eklenir
+    kesifMetni: "Ücretsiz keşif ve ölçü"
   },
 
   /* --- Vitrin: ana sayfada ve Ürünler sayfasında "Öne çıkan" diye gösterilen ürünler --- */
@@ -65,7 +67,8 @@ window.ALTINDAG_CONFIG = {
   ],
 
   /* --- Ücretsiz keşif (evde ölçü) ---------------------------------------- */
-  // Mağaza bu hizmeti vermiyorsa aktif: false yapın; form ve keşif butonları gizlenir.
+  // Mağaza bu hizmeti vermiyorsa aktif: false yapıp "npm run sayfalar" çalıştırın; form, butonlar,
+  // duyuru, ürün metinleri ve hızlı yardımdaki bütün keşif yazıları birlikte kalkar.
   // Form bir sunucuya gitmez: bilgileri hazır bir WhatsApp mesajına çevirir.
   kesif: {
     aktif: true,
