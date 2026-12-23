@@ -15,10 +15,8 @@ export default [
     expr: kontrast + `
       const altin = document.querySelector("a.btn:not(.hayalet):not(.wa)"); const wa = document.querySelector(".btn.wa");
       const r = { altin: oran(altin), wa: oran(wa) }; return { ok: r.altin >= 4.5 && r.wa >= 4.5, ...r };` },
-  { name: "görünüm çubuğu: fon var, zebra yok, düğme", url: L + "urun.html?id=perde--fon--kadife-fon",
+  { name: "görünüm çubuğu: fon perdede iki düğme", url: L + "urun.html?id=perde--fon--kadife-fon",
     expr: `const c = document.querySelectorAll("#sahneArac button.cip"); return { ok: c.length === 2, adet: c.length };` },
-  { name: "görünüm çubuğu zebra'da gizli", url: L + "urun.html?id=" + "perde--zebra--",
-    expr: `const id = ALTINDAG.urunler.find(u => u.gorsel === "zebra").id; return { id };` },
   { name: "ürünler: Tüm kategoriler bağlantısı", url: L + "urunler.html",
     expr: `const a = [...document.querySelectorAll("a")].find(x => x.textContent.trim() === "Tüm kategoriler"); return { ok: !!a && !!document.querySelector(a.getAttribute("href")), href: a && a.getAttribute("href") };` },
   { name: "390 px: ürünler, katalog, iletişim taşmıyor", url: L + "urunler.html", width: 390,

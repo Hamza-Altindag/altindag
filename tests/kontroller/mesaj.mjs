@@ -6,7 +6,7 @@ const topla = `
   const linkler = [...document.querySelectorAll('a[href^="https://wa.me"]')].map(a => decodeURIComponent(a.href.split("?text=")[1] || ""));
   const isaretsiz = linkler.filter(m => !/web siteniz/i.test(m));
   const cift = linkler.filter(m => (m.match(/web siteniz/gi) || []).length > 1);`;
-const sayfalar = ["index.html", "urunler.html", "katalog.html?kat=perde", "urun.html?id=hali--kislik--desenli-kislik", "urun.html?id=zuccaciye--bardak--klasik-cay-bardagi", "hakkimizda.html", "iletisim.html", "favoriler.html", "404.html"];
+const sayfalar = ["index.html", "urunler.html", "katalog.html?kat=perde", "urun.html?id=hali--kislik--desenli-kislik", "urun.html?id=zuccaciye--bardak--ince-belli-cay-bardagi", "hakkimizda.html", "iletisim.html", "favoriler.html", "404.html"];
 export default [
   ...sayfalar.map(s => ({ name: "her WhatsApp linkinde 'web siteniz' bir kez: " + s, url: L + s,
     expr: topla + `return { ok: linkler.length > 0 && !isaretsiz.length && !cift.length, adet: linkler.length, isaretsiz, cift };` })),

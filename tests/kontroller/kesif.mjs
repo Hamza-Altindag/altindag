@@ -8,12 +8,16 @@ export default [
       f.requestSubmit(); await bekle(100);
       const bosEngel = acilan === null;
       const yarin = new Date(); yarin.setDate(yarin.getDate() + 1);
-      const minOk = f.elements.gun.min === yarin.toISOString().slice(0, 10) || f.elements.gun.min.length === 10;
+      const p = (n) => String(n).padStart(2, "0");
+      const yarinIso = yarin.getFullYear() + "-" + p(yarin.getMonth() + 1) + "-" + p(yarin.getDate());
+      const minOk = f.elements.gun.min === yarinIso;
+      // tarih teste göre hesaplanır; sabit yazılınca o gün geçince test kendiliğinden kırılıyordu
+      const gunYazi = p(yarin.getDate()) + "." + p(yarin.getMonth() + 1) + "." + yarin.getFullYear() + " " + ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"][yarin.getDay()];
       f.elements.ilce.value = "Merkez, Cumhuriyet Mah."; f.elements.urun.value = "Halı";
-      f.elements.gun.value = "2026-12-24"; f.elements.saat.selectedIndex = 2; f.elements.not.value = "Salon 3×4 m";
+      f.elements.gun.value = yarinIso; f.elements.saat.selectedIndex = 2; f.elements.not.value = "Salon 3×4 m";
       f.requestSubmit(); await bekle(100);
       const m = acilan ? decodeURIComponent(acilan.split("?text=")[1]) : "";
-      const beklenen = ["web sitenizden ücretsiz keşif", "İlçe / mahalle: Merkez, Cumhuriyet Mah.", "Ürün: Halı", "Uygun gün: 24.12.2026 Perşembe", "Saat: Öğle (12:00 – 15:00)", "Not: Salon 3×4 m"];
+      const beklenen = ["web sitenizden ücretsiz keşif", "İlçe / mahalle: Merkez, Cumhuriyet Mah.", "Ürün: Halı", "Uygun gün: " + gunYazi, "Saat: Öğle (12:00 – 15:00)", "Not: Salon 3×4 m"];
       const eksik = beklenen.filter(x => !m.includes(x));
       return { ok: bosEngel && minOk && acilan && acilan.startsWith("https://wa.me/") && !eksik.length && !document.getElementById("kesifSonuc").hidden, bosEngel, min: f.elements.gun.min, eksik, m };` },
   { name: "keşif kapalıyken form ve butonlar gizli", url: L + "index.html",
@@ -32,9 +36,8 @@ export default [
       d = await kur("iletisim.html"); const form = d.getElementById("kesif").hidden;
       d = await kur("urun.html?id=perde--fon--kadife-fon"); await bekle(300); const link = !!d.querySelector(".kesif-link");
       return { ok: hero === "Hakkımızda" && kart && form && !link, hero, kart, form, link };` },
-  { name: "ürün sayfasında keşif bağlantısı yalnız perde ve halıda", url: L + "urun.html?id=perde--fon--kadife-fon",
-    expr: bekle + `const a = !!document.querySelector(".kesif-link");
-      const r = await fetch("urun.html"); return { ok: a };` },
+  { name: "perde sayfasında keşif bağlantısı var", url: L + "urun.html?id=perde--fon--kadife-fon",
+    expr: `return { ok: !!document.querySelector(".kesif-link") };` },
   { name: "züccaciyede keşif bağlantısı yok", url: L + "urun.html?id=zuccaciye--caydanlik--bakir-gorunumlu-caydanlik",
     expr: `return { ok: !document.querySelector(".kesif-link") };` },
   { name: "390 px iletişim: taşma yok", url: L + "iletisim.html", width: 390,

@@ -1,7 +1,8 @@
 // Davranış kontrolleri: tests/kontroller/*.mjs dosyalarındaki her madde ayrı bir test olur.
 //
 // Bir madde: { name, url, expr, width?, height?, koyu?, wait? }
-//   expr sayfada async bir fonksiyonun gövdesi olarak çalışır; { ok: false, ... } dönerse test kalır.
+//   expr sayfada async bir fonksiyonun gövdesi olarak çalışır ve { ok: true, ... } dönmelidir.
+//   ok yoksa da test kalır: sonucu karşılaştırmayan bir kontrol, araç yanlış çalışsa bile geçerdi.
 //   Dönen nesnenin geri kalanı hata mesajında görünür. Sayfada yakalanmamış bir hata da testi kaldırır.
 import { test, expect } from "@playwright/test";
 import { readdirSync } from "node:fs";
@@ -32,7 +33,7 @@ for (const dosya of readdirSync(KLASOR).filter(d => d.endsWith(".mjs")).sort()) 
           await page.waitForTimeout(m.wait || 900);
           const sonuc = await page.evaluate(`(async () => { ${m.expr} })()`);
           expect(hatalar, "sayfada hata").toEqual([]);
-          expect(sonuc?.ok, JSON.stringify(sonuc)).not.toBe(false);
+          expect(sonuc?.ok, JSON.stringify(sonuc)).toBe(true);
         } finally {
           await baglam.close();
         }
