@@ -166,7 +166,7 @@
 
   /* --- anahtar kelime eşleştirme --------------------------------- */
   // Türkçe harfleri sadeleştir: "ÜCRET", "ucret" ve "FIYAT" (küçülünce "fıyat") aynı kelimeye iner
-  const sade = (m) => m.toLocaleLowerCase("tr").replace(/[çğıöşüâî]/g, h => ({ ç: "c", ğ: "g", ı: "i", ö: "o", ş: "s", ü: "u", â: "a", î: "i" }[h]));
+  const sade = (m) => m.toLocaleLowerCase("tr").replace(/[çğıöşüâîû]/g, h => ({ ç: "c", ğ: "g", ı: "i", ö: "o", ş: "s", ü: "u", â: "a", î: "i", û: "u" }[h]));
 
   function eslesme(metin) {
     const t = sade(metin);
@@ -176,29 +176,43 @@
     const har = (arr) => arr.some(w => w.includes(" ") ? t.includes(w) : kelimeler.some(k => k.startsWith(w)));
     // "halı" sadeleşince "hali" olur; "halinde" ile karışmasın diye ı ile yazılmış hâli ya da tam kelime aranır
     const hali = () => metin.toLocaleLowerCase("tr").split(/[^a-zçğıöşü0-9]+/).some(k => k.startsWith("halı")) ||
-      kelimeler.some(k => ["hali", "halilar", "haliya", "haliyi"].includes(k));
+      kelimeler.some(k => /^hali(lar\w*|ya|yi)?$/.test(k));
 
     // Önce niyet: ürün adı geçse bile soru bir hizmet, fiyat ya da iletişimse ona cevap ver.
-    // Keşif ve hizmetler fiyattan önce gelir: "ücretsiz keşif", "ücretsiz kargo" fiyat sorusu değildir.
-    if (har(["kesif", "kesfe"]) || /\b(eve|evime|evimize|adresime|adresimize)\b.*\b(gel|olc)/.test(t) || /\bolc\w*\b.*\bgel(ir|iyor|ebilir)/.test(t)) return kesifVar() ? "kesif" : "evde_olcu";
-    if (har(["kargo", "teslim", "gonderi"])) return "kargo";
-    if (har(["montaj", "monte", "takiyor", "takar"])) return "montaj";
-    if (har(["taksit", "kredi", "odeme", "pesin"])) return "taksit";
-    if (har(["iade", "degisim", "degistir"])) return "iade";
-    if (har(["fiyat", "kac para", "ucret", "kaca"])) return "fiyat";
+    // Hizmetler fiyattan ve evde ölçüden önce gelir: "ücretsiz kargo" fiyat, "montaj için eve geliyor musunuz" keşif değildir.
+    const evdeOlcu = kesifVar() ? "kesif" : "evde_olcu";
+    if (har(["kesif", "kesfe"])) return evdeOlcu;
+    if (har(["montaj", "monte", "kurulum", "takiyor", "takar", "usta"])) return "montaj";
+    // "konum gönderir misiniz", "fotoğraf gönderir misiniz" kargo sorusu değildir
+    if (har(["kargo", "teslim", "yolluyor", "kac gunde"]) || (har(["gonderi"]) && !har(["foto", "resim", "video", "katalog", "konum", "adresi"]))) return "kargo";
+    if (har(["taksit", "kredi", "kart gec", "odeme", "pesin"])) return "taksit";
+    // "perdemi değiştirmek istiyorum" diyen yeni perde arıyordur; o yüzden "değiştir" tek başına aranmaz
+    if (har(["iade", "degisim", "degistirebil", "degistiriyor mus", "geri al", "geri ver"])) return "iade";
+    if (har(["fiyat", "kac para", "kac lira", "kac tl", "kaca"]) || /\bne kadar(a|dan)?\b(?! (kumas|sur|zaman|gun|metre|olmali))/.test(t)) return "fiyat";
+    // Evde ölçü: "eve gelir misiniz", "ölçü almaya geliyor musunuz", "ölçü alıyor musunuz", "ücretsiz ölçü".
+    // Gelenin "siz" olması aranır; "bu ölçü büyük gelir mi" ya da "ürün eve geliyor mu" keşif sorusu değildir.
+    const sizGelin = /\bgel(ip|seniz|meniz|\w* m[iu]s[iu]n|\w*s[iu]n[iu]z)/.test(t);
+    const eve = kelimeler.some(k => ["eve", "evime", "evimize", "adresime", "adresimize"].includes(k));
+    if ((sizGelin && (eve || har(["olcu", "olcm"]))) || /\bolcu\w* al\w* m[iu]s[iu]n/.test(t) || har(["yerinde olcu"]) ||
+      (har(["ucretsiz"]) && har(["olcu"])) || (har(["ucret"]) && har(["olcu al"]))) return evdeOlcu;
+    if (eve && har(["gel"])) return "kargo";
+    if (har(["ucret"])) return "fiyat";
     if (har(["iletisim", "adres", "telefon", "numara", "nerede", "konum", "acik mi", "aciksiniz", "kacta", "saat", "whatsapp"])) return "iletisim";
-    if (har(["olcu", "nasil olc", "kac metre", "ebat"])) {
+    if (har(["olcu", "nasil olc", "kac metre", "ne kadar kumas", "ebat"])) {
       if (har(["perde", "tul", "fon", "zebra", "stor"])) return "olcu_perde";
       if (hali()) return "olcu_hali";
-      if (har(["nevresim", "yatak", "ortu", "havlu"])) return "olcu_tekstil";
+      if (har(["nevresim", "yatak", "ortu", "havlu", "battaniye", "yorgan"])) return "olcu_tekstil";
       return "olcu";
     }
     if (har(["perde", "tul", "guneslik", "fon", "zebra", "stor", "cam balkon", "cambalkon", "rustik"])) return "perde";
-    if (har(["kilim", "yolluk", "shaggy"]) || hali()) return "hali";
-    if (har(["havlu", "bornoz", "nevresim", "battaniye", "yorgan", "yatak ortu", "koltuk ortu", "pike"])) return "tekstil";
-    if (har(["caydanlik", "bardak", "fincan", "bicak", "tencere", "tava", "zuccaciye"])) return "zuccaciye";
+    // yolluk, paspas ve halı örtüsü katalogda Ev Tekstili'ndedir, o yüzden halıdan önce bakılır
+    if (har(["yolluk", "yollug", "paspas", "hali ortu"])) return "tekstil";
+    if (har(["kilim", "shaggy"]) || hali()) return "hali";
+    if (har(["havlu", "bornoz", "nevresim", "carsaf", "yasti", "battaniye", "yorgan", "yatak ortu", "koltuk", "pike", "tekstil"])) return "tekstil";
+    // "bardak" ve "bardağı", "bıçak" ve "bıçağı": ekte k harfi ğ olur, o yüzden kökler kısa yazılır
+    if (har(["caydanli", "barda", "fincan", "bica", "tencere", "tava", "zuccaciye"])) return "zuccaciye";
     if (har(["hakkinda", "kimsiniz", "magaza", "ne zaman kur"])) return "hakkinda";
-    if (har(["merhaba", "selam", "iyi gunler", "kolay gelsin"])) return "ana";
+    if (har(["merhaba", "selam", "gunaydin", "iyi gunler", "iyi aksamlar", "kolay gelsin"])) return "ana";
     return null;
   }
 
@@ -296,7 +310,12 @@
       b.addEventListener("click", () => {
         benMesaj(s.e.replace(/^[^\wÇĞİÖŞÜçğıöşü]+/, "").trim());
         kutu.remove();
-        if (s.url) { const u = typeof s.url === "function" ? s.url() : s.url; window.open(u, u.startsWith("http") ? "_blank" : "_self"); }
+        if (s.url) {
+          const u = typeof s.url === "function" ? s.url() : s.url, dis = u.startsWith("http");
+          // site içi bağlantı bulunduğumuz sayfanın bir bölümü olabilir (iletişimdeki keşif formu); pencere önünü kapatmasın
+          if (!dis) ac(false);
+          window.open(u, dis ? "_blank" : "_self");
+        }
         else if (s.git) goster(s.git);
       });
       kutu.appendChild(b);
@@ -347,5 +366,6 @@
   }
   function cevaplaKuralli(metin) { const h = eslesme(metin); if (h) goster(h); else goster("ana"); }
 
+  A.yardimKonusu = eslesme;   // testler sorunun hangi konuya gittiğini buradan sorar
   A.chatbotBaslat = function () { if (!document.querySelector(".cb-ac")) mount(); };
 })();
