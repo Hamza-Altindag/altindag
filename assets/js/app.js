@@ -49,7 +49,8 @@
     renk(id) { const k = this.kayitlar().find(x => x.id === id); return k ? k.renk : null; },
     _save(a) { try { localStorage.setItem(FKEY, JSON.stringify(a)); } catch (e) {} window.dispatchEvent(new CustomEvent("fav-degisti")); },
     has(id) { return this.list().indexOf(id) > -1; },
-    count() { return this.kayitlar().length; },
+    // katalogdan çıkmış bir ürün listede görünmez, sayaca da girmez
+    count() { return this.list().filter(A.urunBul).length; },
     toggle(id, renk) {
       const a = this.kayitlar(); const i = a.findIndex(x => x.id === id);
       if (i > -1) a.splice(i, 1); else a.push({ id, renk: renk || null });
@@ -76,7 +77,6 @@
 
   function buildHeader() {
     const sayfa = document.body.dataset.sayfa || "";
-    const kalp = `<svg viewBox="0 0 24 24"><path d="M12 21s-7-4.6-9.5-9C1 9 2.5 5.5 6 5.5c2 0 3.3 1.2 4 2.3.7-1.1 2-2.3 4-2.3 3.5 0 5 3.5 3.5 6.5C19 16.4 12 21 12 21z"/></svg>`;
     const header = el(`
 <header class="ust">
   <a class="atla" href="#icerik">İçeriğe geç</a>
@@ -114,19 +114,28 @@
 
     const btn = header.querySelector(".menu-ac");
     const nav = header.querySelector("#anaNav");
-    const mobil = () => window.matchMedia("(max-width: 900px)").matches;
-    btn.addEventListener("click", () => {
-      const acik = nav.classList.toggle("acik");
-      btn.setAttribute("aria-expanded", acik);
+    const dar = window.matchMedia("(max-width: 900px)");
+    const mobil = () => dar.matches;
+    const menuAyarla = (acik) => { nav.classList.toggle("acik", acik); btn.setAttribute("aria-expanded", acik); };
+    btn.addEventListener("click", () => menuAyarla(!nav.classList.contains("acik")));
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && nav.classList.contains("acik")) { menuAyarla(false); btn.focus(); }
     });
-    // Mobilde "Ürünler" başlığı alt menüyü açıp kapatır (gezinme değil).
-    const grup = header.querySelector(".nav-grup");
-    if (grup) grup.querySelector(":scope > a").addEventListener("click", (e) => {
-      if (mobil()) { e.preventDefault(); grup.classList.toggle("acik"); }
+    // Mobilde "Ürünler" başlığı alt menüyü açıp kapatır (gezinme değil); masaüstünde normal bir bağlantıdır,
+    // o yüzden açık/kapalı durumu yalnız mobilde bildirilir.
+    const grup = header.querySelector(".nav-grup"), grupBas = grup.querySelector(":scope > a");
+    const altMenuAyarla = (acik) => {
+      grup.classList.toggle("acik", acik);
+      if (mobil()) grupBas.setAttribute("aria-expanded", acik); else grupBas.removeAttribute("aria-expanded");
+    };
+    altMenuAyarla(false);
+    if (dar.addEventListener) dar.addEventListener("change", () => altMenuAyarla(false));
+    grupBas.addEventListener("click", (e) => {
+      if (mobil()) { e.preventDefault(); altMenuAyarla(!grup.classList.contains("acik")); }
     });
-    nav.querySelectorAll("a").forEach(a => a.addEventListener("click", (e) => {
-      if (a.closest(".nav-grup") && a === grup.querySelector(":scope > a") && mobil()) return;
-      nav.classList.remove("acik");
+    nav.querySelectorAll("a").forEach(a => a.addEventListener("click", () => {
+      if (a === grupBas && mobil()) return;
+      menuAyarla(false);
     }));
     guncelleFavRozet();
   }
@@ -196,14 +205,16 @@
   function buildDuyuru() {
     const box = document.getElementById("duyuru");
     if (!box) return;
-    const d = CFG.duyuruSeridi;
-    if (!d || !d.aktif || !d.metin) { box.hidden = true; return; }
-    box.innerHTML = `<p class="kap">${esc(d.metin)}</p>`;
+    const metin = A.duyuruMetni();
+    if (!metin) { box.hidden = true; return; }
+    box.innerHTML = `<p class="kap">${esc(metin)}</p>`;
     box.hidden = false;
   }
 
   /* --- başlat -------------------------------------------------- */
   function init() {
+    // keşifle ilgili hazır bölümler (HTML'de data-kesif); sayfa üretme betiği de aynısını yazar
+    document.querySelectorAll("[data-kesif]").forEach(e => { e.hidden = !A.kesifVar(); });
     buildDuyuru();
     buildHeader();
     buildFooter();

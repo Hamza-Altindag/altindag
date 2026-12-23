@@ -209,8 +209,10 @@ main:focus { outline: none; }
 .hero-gorsel .hg:nth-child(3) { bottom: 0; left: 12%; transform: rotate(-2deg); z-index: 2; width: 56%; }
 @media (max-width: 900px) {
   .hero-ic { grid-template-columns: 1fr; }
-  /* telefonda üç kart yerine tek, düz fotoğraf */
-  .hero-gorsel { height: auto; }
+  /* iki düğme 390 px telefonda yan yana sığsın: eski boşlukta 0,1 px pay kalıyor, yazı tipi yüklenirken alt alta düşüyordu */
+  .hero .cta { gap: .6rem; }
+  /* telefonda üç kart yerine tek, düz fotoğraf; yeri JS doldurmadan önce ayrılır, altındaki bölüm aşağı kaymaz */
+  .hero-gorsel { height: auto; aspect-ratio: 16 / 10; }
   .hero-gorsel .hg { position: relative; inset: auto; width: 100%; aspect-ratio: 16 / 10; transform: none; border-width: 3px; }
   .hero-gorsel .hg:nth-child(1) { transform: none; }
   .hero-gorsel .hg:not(:first-child) { display: none; }
@@ -244,6 +246,7 @@ main:focus { outline: none; }
 .kart-govde .tur { font-size: .74rem; letter-spacing: 1.5px; text-transform: uppercase; color: var(--altin-koyu); font-weight: 600; }
 .kart-govde h3 { margin: 0; font-size: 1.05rem; }
 .kart-govde .not { font-size: .86rem; color: var(--murekkep-2); margin: 0; }
+.kart-govde .secili-renk { font-size: .86rem; margin: 2px 0 0; }
 .kart-renkler { display: flex; gap: 5px; margin-top: auto; padding-top: 10px; }
 .kart-renkler i { width: 15px; height: 15px; border-radius: 999px; border: 1px solid var(--nokta-kenar); box-shadow: inset 0 0 0 2px var(--kagit); }
 .rozet {
@@ -356,6 +359,7 @@ button.cip { font-family: inherit; color: inherit; }
 .olcu-grid input, .olcu-grid select, .olcu-grid textarea { width: 100%; min-width: 0; padding: .6em; border-radius: 8px; border: 1px solid var(--cizgi); background: var(--kum); font: inherit; color: inherit; }
 .olcu-cikti { margin-top: 12px; font-size: .92rem; background: var(--kum); border-radius: 10px; padding: 12px; }
 .olcu-cikti b { color: var(--altin-koyu); }
+.olcu-cikti a { font-weight: 600; text-decoration: underline; }
 
 /* --- Hızlı yardım (WhatsApp balonu) ------------------------- */
 .cb-ac {

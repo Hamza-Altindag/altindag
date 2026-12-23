@@ -39,7 +39,7 @@
   function kur() {
     const bolum = document.getElementById("kesif");
     if (!bolum) return;
-    if (!K.aktif) { bolum.hidden = true; return; }
+    if (!A.kesifVar()) { bolum.hidden = true; return; }
 
     const form = document.getElementById("kesifForm");
     const secenek = (arr) => arr.map(x => `<option>${esc(x)}</option>`).join("");
