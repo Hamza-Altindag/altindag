@@ -49,7 +49,8 @@
     renk(id) { const k = this.kayitlar().find(x => x.id === id); return k ? k.renk : null; },
     _save(a) { try { localStorage.setItem(FKEY, JSON.stringify(a)); } catch (e) {} window.dispatchEvent(new CustomEvent("fav-degisti")); },
     has(id) { return this.list().indexOf(id) > -1; },
-    count() { return this.kayitlar().length; },
+    // katalogdan çıkmış bir ürün listede görünmez, sayaca da girmez
+    count() { return this.list().filter(A.urunBul).length; },
     toggle(id, renk) {
       const a = this.kayitlar(); const i = a.findIndex(x => x.id === id);
       if (i > -1) a.splice(i, 1); else a.push({ id, renk: renk || null });

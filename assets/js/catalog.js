@@ -23,16 +23,19 @@
   const vitrinde = (u) => A.vitrin().indexOf(u) > -1;
 
   /* --- ÜRÜN KARTI ------------------------------------------------- */
-  A.kartHTML = function (u) {
+  // seciliRenk: ilgilendiklerim listesinde müşterinin seçtiği renk; kart o renkle gösterilir
+  A.kartHTML = function (u, seciliRenk) {
+    const ri = Math.max(0, u.renkler.findIndex(r => r.ad === seciliRenk));
     const aktif = A.fav.has(u.id) ? " aktif" : "";
     return `<article class="kart anim-yuksel" data-id="${u.id}">
       ${vitrinde(u) ? '<span class="rozet">Öne çıkan</span>' : ""}
       <button type="button" class="fav-btn${aktif}" data-fav="${u.id}" aria-label="${esc(u.ad)}: ilgilendiklerime ekle" aria-pressed="${!!aktif}">${kalpSVG}</button>
-      <a class="kart-gorsel" href="${u.sayfa}" tabindex="-1" aria-hidden="true">${V.urun(u, u.renkler[0].hex, { scene: u.one ? true : false, alt: "" })}</a>
+      <a class="kart-gorsel" href="${u.sayfa}" tabindex="-1" aria-hidden="true">${V.urun(u, u.renkler[ri].hex, { scene: !seciliRenk && u.one, renkIndex: ri, alt: "" })}</a>
       <div class="kart-govde">
         <span class="tur">${esc(u.turAd)}</span>
         <h3><a href="${u.sayfa}">${esc(u.ad)}</a></h3>
         <p class="not">${esc(u.malzeme)}</p>
+        ${seciliRenk ? `<p class="secili-renk">Seçtiğiniz renk: <b>${esc(seciliRenk)}</b></p>` : ""}
         <div class="kart-renkler"><span class="gizli">Renkler: ${u.renkler.map(r => esc(r.ad)).join(", ")}</span>${u.renkler.map(r => `<i style="background:${r.hex}" title="${esc(r.ad)}" aria-hidden="true"></i>`).join("")}</div>
       </div>
     </article>`;
@@ -75,7 +78,7 @@
         <div><h3>${esc(k.ad)}</h3><p>${esc(k.kisa)}</p></div>
       </a>`).join("");
 
-    const oneCikan = A.vitrin().map(A.kartHTML).join("");
+    const oneCikan = A.vitrin().map(u => A.kartHTML(u)).join("");
 
     kutu.innerHTML = `
       <section class="bolum" id="kategoriler">
@@ -123,7 +126,7 @@
 
     const liste = A.urunler.filter(u => u.kategori === kat.key && (!turKey || u.tur === turKey));
     const grid = liste.length
-      ? `<div class="izgara k3">${liste.map(A.kartHTML).join("")}</div>`
+      ? `<div class="izgara k3">${liste.map(u => A.kartHTML(u)).join("")}</div>`
       : `<div class="bos-durum">Bu tür için henüz model eklenmedi.</div>`;
 
     const aktifTur = gecerliTur;
@@ -163,7 +166,8 @@
       document.head.appendChild(c);
     }
 
-    let renkIndex = 0;
+    // ürün ilgilendiklerim listesindeyse sayfa kayıtlı renkle açılır
+    let renkIndex = Math.max(0, u.renkler.findIndex(r => r.ad === A.fav.renk(u.id)));
     let odaGorunum = true;
 
     kok.innerHTML = `
@@ -236,7 +240,6 @@
       renkAdi.textContent = r.ad;
       bilgiAl.href = $("#ctaWa", kok).href = A.bilgiAlLink(u, r.ad);
       A.yardimMesaji = A.bilgiAlMesaj(u, r.ad);
-      A.fav.renkAyarla(u.id, r.ad);
       $$("[data-ri], [data-ti]", kok).forEach(b => {
         const secili = +(b.dataset.ri ?? b.dataset.ti) === renkIndex;
         b.classList.toggle("aktif", secili); b.setAttribute("aria-pressed", secili);
@@ -251,6 +254,8 @@
       // renk seçilince, rengin görünmesi için renk önizlemeye geç
       if (V.ikiGorunum(u) && odaGorunum) gorunumSec(false);
       ciz();
+      // listedeki renk yalnız müşteri renk seçince değişir; sayfa açılışında yazılırsa kayıtlı renk silinirdi
+      A.fav.renkAyarla(u.id, u.renkler[renkIndex].ad);
     });
 
     // sahne araç çubuğu: örnek fotoğraf / renk önizleme
@@ -294,7 +299,7 @@
     // benzer
     const benzer = A.urunler.filter(x => x.tur === u.tur && x.id !== u.id).slice(0, 4);
     const digerTur = benzer.length < 4 ? A.urunler.filter(x => x.kategori === u.kategori && x.tur !== u.tur).slice(0, 4 - benzer.length) : [];
-    $("#benzer", kok).innerHTML = benzer.concat(digerTur).map(A.kartHTML).join("");
+    $("#benzer", kok).innerHTML = benzer.concat(digerTur).map(x => A.kartHTML(x)).join("");
 
     favDinle(kok);
     ciz();
@@ -450,7 +455,7 @@
           </div>
         </div></div>
         <h2 class="gizli">Listedeki ürünler</h2>
-        <div class="izgara k3">${urunler.map(A.kartHTML).join("")}</div>
+        <div class="izgara k3">${urunler.map(u => A.kartHTML(u, A.fav.renk(u.id))).join("")}</div>
       </div></section>`;
       $("#favIlce", kok).addEventListener("input", (e) => { ilce = e.target.value.trim(); $("#favWa", kok).href = A.wa(waMsg()); });
       $("#favTemizle", kok).addEventListener("click", () => { A.fav.clear(); ciz(); });
@@ -487,7 +492,7 @@
     }
     const vk = $("#ana-vitrin");
     if (vk) {
-      vk.innerHTML = A.vitrin().map(A.kartHTML).join("");
+      vk.innerHTML = A.vitrin().map(u => A.kartHTML(u)).join("");
       favDinle(vk);
     }
     if (kk || vk) A.animasyonTara();
