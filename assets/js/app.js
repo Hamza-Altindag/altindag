@@ -114,19 +114,27 @@
 
     const btn = header.querySelector(".menu-ac");
     const nav = header.querySelector("#anaNav");
-    const mobil = () => window.matchMedia("(max-width: 900px)").matches;
+    const dar = window.matchMedia("(max-width: 900px)");
+    const mobil = () => dar.matches;
     const menuAyarla = (acik) => { nav.classList.toggle("acik", acik); btn.setAttribute("aria-expanded", acik); };
     btn.addEventListener("click", () => menuAyarla(!nav.classList.contains("acik")));
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape" && nav.classList.contains("acik")) { menuAyarla(false); btn.focus(); }
     });
-    // Mobilde "Ürünler" başlığı alt menüyü açıp kapatır (gezinme değil).
-    const grup = header.querySelector(".nav-grup");
-    if (grup) grup.querySelector(":scope > a").addEventListener("click", (e) => {
-      if (mobil()) { e.preventDefault(); e.currentTarget.setAttribute("aria-expanded", grup.classList.toggle("acik")); }
+    // Mobilde "Ürünler" başlığı alt menüyü açıp kapatır (gezinme değil); masaüstünde normal bir bağlantıdır,
+    // o yüzden açık/kapalı durumu yalnız mobilde bildirilir.
+    const grup = header.querySelector(".nav-grup"), grupBas = grup.querySelector(":scope > a");
+    const altMenuAyarla = (acik) => {
+      grup.classList.toggle("acik", acik);
+      if (mobil()) grupBas.setAttribute("aria-expanded", acik); else grupBas.removeAttribute("aria-expanded");
+    };
+    altMenuAyarla(false);
+    if (dar.addEventListener) dar.addEventListener("change", () => altMenuAyarla(false));
+    grupBas.addEventListener("click", (e) => {
+      if (mobil()) { e.preventDefault(); altMenuAyarla(!grup.classList.contains("acik")); }
     });
-    nav.querySelectorAll("a").forEach(a => a.addEventListener("click", (e) => {
-      if (a.closest(".nav-grup") && a === grup.querySelector(":scope > a") && mobil()) return;
+    nav.querySelectorAll("a").forEach(a => a.addEventListener("click", () => {
+      if (a === grupBas && mobil()) return;
       menuAyarla(false);
     }));
     guncelleFavRozet();

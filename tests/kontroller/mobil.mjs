@@ -25,13 +25,15 @@ export default [
     expr: bekle + `
       const btn = document.querySelector(".menu-ac"), nav = document.getElementById("anaNav"), urunler = document.querySelector(".nav-grup > a");
       const durum = () => nav.classList.contains("acik") + "/" + btn.getAttribute("aria-expanded");
-      const adim = [durum()];
+      const adim = [durum()], altIlk = urunler.getAttribute("aria-expanded");
       btn.click(); adim.push(durum());
       urunler.click(); const alt = urunler.getAttribute("aria-expanded"), altAcik = getComputedStyle(document.querySelector(".nav-panel")).display;
       document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })); adim.push(durum());
       const odak = document.activeElement === btn;
       btn.click(); const wa = nav.querySelector("a.btn.wa"); wa.addEventListener("click", e => e.preventDefault()); wa.click(); adim.push(durum());
-      return { ok: adim.join() === "false/false,true/true,false/false,false/false" && odak && alt === "true" && altAcik === "grid", adim, odak, alt, altAcik };` },
+      return { ok: adim.join() === "false/false,true/true,false/false,false/false" && odak && altIlk === "false" && alt === "true" && altAcik === "grid", adim, odak, altIlk, alt, altAcik };` },
+  { name: "masaüstünde \"Ürünler\" normal bağlantı: açılır menü durumu bildirilmez", url: L + "index.html",
+    expr: `const a = document.querySelector(".nav-grup > a"); return { ok: !a.hasAttribute("aria-expanded") && a.getAttribute("href") === "urunler.html", a: a.outerHTML };` },
   { name: "ürün dışı sayfada çubuk yok", url: L + "katalog.html?kat=hali", width: 390,
     expr: bekle + `return { ok: !document.querySelector(".mobil-cta") && !document.body.classList.contains("cta-var") };` }
 ];
