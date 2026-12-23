@@ -2,7 +2,7 @@
 
 > Altındağ mağazasının dijital vitrini: perde, halı, züccaciye ve ev tekstili ürünlerini telefondan ya da bilgisayardan gezmek, renkleri denemek, beğenilenleri listeleyip **WhatsApp'tan fiyat sormak** için.
 
-**Durum:** Ünite 5 onay bekliyor, site yayında değil · **Platform:** web, statik site · **Teknoloji:** HTML, CSS, JavaScript · Testler: Node, Playwright
+**Durum:** Ünite 5 tamamlandı, yayın bekliyor · **Platform:** web, statik site · **Teknoloji:** HTML, CSS, JavaScript · Testler: Node, Playwright
 
 Klasik e-ticaret **değildir**: sepet ve ödeme yoktur. Amaç mağazayı tanıtmak ve müşteriyi WhatsApp'a, telefona ya da mağazaya getirmektir.
 
@@ -49,7 +49,7 @@ Klasik e-ticaret **değildir**: sepet ve ödeme yoktur. Amaç mağazayı tanıtm
 | 2 | Gerçek fotoğraflar ve renk önizleme | ✅ | `v0.3-unite2` |
 | 3 | WhatsApp yolu: mesajlar, keşif formu, telefonda kısa yol | ✅ | `v0.4-unite3` |
 | 4 | Görünürlük ve kalite: ürün sayfaları, erişilebilirlik, yazı tipleri, koyu tema, testler | ✅ | `v0.5-unite4` |
-| 5 | Güvenlik ve hatalar: 404 yönlendirmesi, CSP, yerel sunucu, favoriler, ölçü yardımcısı, hızlı yardım | ⏳ onay bekliyor | — |
+| 5 | Güvenlik ve hatalar: 404 yönlendirmesi, CSP, yerel sunucu, favoriler, ölçü yardımcısı, hızlı yardım | ✅ | `v0.6-unite5` |
 
 ## Depo yapısı
 
@@ -152,14 +152,14 @@ npm run sayfalar:kontrol   # yalnız üretilen sayfaların güncelliği
 
 | Grup | Ne doğrular |
 |---|---|
-| `kontroller.spec.mjs` (95) | Ölçü yardımcısı, hızlı yardım, WhatsApp mesajları, keşif formu, favoriler, görseller ve renk önizleme, telefon düzeni, vitrin, ürün sayfası yolları |
-| `guvenlik.spec.mjs` (19) | 404 yönlendirmesi site içinde kalır, yerel sunucu yalnız site dosyalarını verir ve ağdan açılmaz, CSP her sayfada ve sızan kodu durdurur |
+| `kontroller.spec.mjs` (101) | Ölçü yardımcısı, hızlı yardım, WhatsApp mesajları, keşif formu, favoriler, görseller ve renk önizleme, telefon düzeni, vitrin, ürün sayfası yolları |
+| `guvenlik.spec.mjs` (20) | 404 yönlendirmesi site içinde kalır, yerel sunucu yalnız site dosyalarını verir ve ağdan açılmaz, CSP her sayfada ve sızan kodu durdurur |
 | `erisilebilirlik.spec.mjs` (22) | axe taraması (WCAG 2.1 A/AA ve iyi uygulamalar), 11 sayfa, açık ve koyu tema |
 | `kalite.spec.mjs` (35) | Klavyeyle kullanım, koyu temada kontrast ≥ 4,5, düzen kayması (CLS) < 0,1 (yavaş telefonda da), 390 px'te yatay taşma yok |
 | `ayarlar.spec.mjs` (3), `favoriler.spec.mjs` (2) | Keşif kapatılınca hiçbir sayfada keşif yazısı kalmaz; seçilen renk sayfadan sayfaya korunur |
 | `uretim.spec.mjs` (8) | 111 ürün sayfası, etiketler, duyuru şeridi, site adresli ve adressiz çıktı, mağaza bilgisi, güncellik |
 
-Son sonuç: **184 / 184 geçti.** Testler her push'ta ve PR'da GitHub Actions'ta da çalışır.
+Son sonuç: **191 / 191 geçti.** Testler her push'ta ve PR'da GitHub Actions'ta da çalışır.
 
 ## Yayınlama
 

@@ -38,14 +38,25 @@ Ana sayfa, 390 px, 9. parçadan önceki sürümle yan yana ölçüm (sınırı a
 
 Bu yüzden teste "yavaş telefon" koşulu eklendi (5 sayfa).
 
+## Kapanış öncesi gözden geçirme
+
+Birleştirmeden önce değişiklikler baştan okundu ve müşterinin yazabileceği 127 soruyla, katalogdaki bütün tür adlarıyla denendi. Dört eksik çıktı, dördü de düzeltildi:
+
+| Bulgu | Düzeltme |
+|---|---|
+| Bazı sorular yanlış konuya gidiyordu: "kargo eve geliyor mu" keşfe, "bu ölçü kaça gelir" keşfe, "perdelerimi değiştirmek istiyorum" iadeye. "Çay bardağı" ve "ne kadar" anlaşılmıyordu; "yolluk" soran, yolluk bulunmayan Halı bölümüne gidiyordu | Eşleştirme kuralları düzeltildi. 86 soru ve 26 tür adı kalıcı test oldu |
+| İletişim sayfasında "Ücretsiz keşif iste"ye basınca pencere açık kalıyor, telefonda formun tamamını kapatıyordu | Site içi bağlantıda pencere kapanıyor |
+| Mobilde "Ürünler" başlığı, ilk dokunuşa kadar ekran okuyucuya açılır menü olduğunu bildirmiyordu | Durum baştan bildiriliyor; masaüstünde normal bağlantı |
+| `config.js → chatbotAI` alanına ileride bir adres yazılırsa yeni güvenlik politikası o adresi engelleyecekti | Sayfa üretme betiği politikaya yalnız o adresi ekliyor |
+
 ## Testler
 
-**184 / 184 geçti** (önceki ünite: 126).
+**191 / 191 geçti** (önceki ünite: 126).
 
 | Grup | Adet | Ne doğrular |
 |---|---|---|
-| Davranış kontrolleri | 95 | Ölçü yardımcısı (her araç türü, aralık dışı değerler, mesajda renk), hızlı yardım, mesajlar, keşif formu, favoriler, görseller, telefon düzeni |
-| Güvenlik | 19 | 404 yönlendirmesi başka siteye çıkmaz, iç içe adreste stil ve menü çalışır; sunucu site dışı dosyayı ve ağ bağlantısını reddeder; CSP her sayfada, site kendi politikasına takılmaz, sızan betik, çerçeve ve istek engellenir, harita açılır |
+| Davranış kontrolleri | 101 | Ölçü yardımcısı (her araç türü, aralık dışı değerler, mesajda renk), hızlı yardım (soru listesi ve tür adları), mesajlar, keşif formu, favoriler, görseller, telefon düzeni |
+| Güvenlik | 20 | 404 yönlendirmesi başka siteye çıkmaz, iç içe adreste stil ve menü çalışır; sunucu site dışı dosyayı ve ağ bağlantısını reddeder; CSP her sayfada, site kendi politikasına takılmaz, sızan betik, çerçeve ve istek engellenir, harita açılır |
 | axe taraması | 22 | 11 sayfa, açık ve koyu tema |
 | Kalite | 35 | Klavye, koyu tema kontrastı, düzen kayması (masaüstü, telefon, yavaş telefon), 390 px'te taşma yok |
 | Ayarlar | 3 | Keşif kapalıyken 10 adreste ve üretilen 111 sayfada keşif yazısı yok; boşluk yazılmış ilçe gönderilmez |
