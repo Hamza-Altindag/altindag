@@ -21,6 +21,17 @@ export default [
       return { ok: getComputedStyle(w).display !== "none" && wr.right <= mr.left && Math.abs(wr.top - mr.top) < 2 && w.href.startsWith("https://wa.me/") && document.documentElement.scrollWidth <= 390 };` },
   { name: "masaüstü: çubuk ve başlık simgesi gizli", url: L + "urun.html?id=perde--fon--kadife-fon", width: 1280,
     expr: bekle + `return { ok: getComputedStyle(document.querySelector(".mobil-cta")).display === "none" && getComputedStyle(document.querySelector(".ust-wa")).display === "none" && parseFloat(getComputedStyle(document.body).paddingBottom) === 0 };` },
+  { name: "mobil menü: Esc kapatır, durum bildirilir, odak düğmeye döner", url: L + "index.html", width: 390,
+    expr: bekle + `
+      const btn = document.querySelector(".menu-ac"), nav = document.getElementById("anaNav"), urunler = document.querySelector(".nav-grup > a");
+      const durum = () => nav.classList.contains("acik") + "/" + btn.getAttribute("aria-expanded");
+      const adim = [durum()];
+      btn.click(); adim.push(durum());
+      urunler.click(); const alt = urunler.getAttribute("aria-expanded"), altAcik = getComputedStyle(document.querySelector(".nav-panel")).display;
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })); adim.push(durum());
+      const odak = document.activeElement === btn;
+      btn.click(); const wa = nav.querySelector("a.btn.wa"); wa.addEventListener("click", e => e.preventDefault()); wa.click(); adim.push(durum());
+      return { ok: adim.join() === "false/false,true/true,false/false,false/false" && odak && alt === "true" && altAcik === "grid", adim, odak, alt, altAcik };` },
   { name: "ürün dışı sayfada çubuk yok", url: L + "katalog.html?kat=hali", width: 390,
     expr: bekle + `return { ok: !document.querySelector(".mobil-cta") && !document.body.classList.contains("cta-var") };` }
 ];

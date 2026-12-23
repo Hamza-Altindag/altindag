@@ -77,7 +77,6 @@
 
   function buildHeader() {
     const sayfa = document.body.dataset.sayfa || "";
-    const kalp = `<svg viewBox="0 0 24 24"><path d="M12 21s-7-4.6-9.5-9C1 9 2.5 5.5 6 5.5c2 0 3.3 1.2 4 2.3.7-1.1 2-2.3 4-2.3 3.5 0 5 3.5 3.5 6.5C19 16.4 12 21 12 21z"/></svg>`;
     const header = el(`
 <header class="ust">
   <a class="atla" href="#icerik">İçeriğe geç</a>
@@ -116,18 +115,19 @@
     const btn = header.querySelector(".menu-ac");
     const nav = header.querySelector("#anaNav");
     const mobil = () => window.matchMedia("(max-width: 900px)").matches;
-    btn.addEventListener("click", () => {
-      const acik = nav.classList.toggle("acik");
-      btn.setAttribute("aria-expanded", acik);
+    const menuAyarla = (acik) => { nav.classList.toggle("acik", acik); btn.setAttribute("aria-expanded", acik); };
+    btn.addEventListener("click", () => menuAyarla(!nav.classList.contains("acik")));
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && nav.classList.contains("acik")) { menuAyarla(false); btn.focus(); }
     });
     // Mobilde "Ürünler" başlığı alt menüyü açıp kapatır (gezinme değil).
     const grup = header.querySelector(".nav-grup");
     if (grup) grup.querySelector(":scope > a").addEventListener("click", (e) => {
-      if (mobil()) { e.preventDefault(); grup.classList.toggle("acik"); }
+      if (mobil()) { e.preventDefault(); e.currentTarget.setAttribute("aria-expanded", grup.classList.toggle("acik")); }
     });
     nav.querySelectorAll("a").forEach(a => a.addEventListener("click", (e) => {
       if (a.closest(".nav-grup") && a === grup.querySelector(":scope > a") && mobil()) return;
-      nav.classList.remove("acik");
+      menuAyarla(false);
     }));
     guncelleFavRozet();
   }
