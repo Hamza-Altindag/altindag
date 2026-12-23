@@ -139,7 +139,7 @@ Unutulursa site yine çalışır (yeni ürün dinamik sayfada açılır), ama te
 - **Tek bilgi kaynağı.** Mağaza bilgisi `config.js`'te, ürünler `data.js`'te. Sayfa üretme betiği de bu iki dosyayı tarayıcıdaki gibi çalıştırır; sitede görünen ile üretilen sayfalardaki bilgi hep aynıdır.
 - **Üretilen sayfalar.** Her ürün sayfası `urun.html` şablonundan üretilir ve ürünü `<body data-urun>` ile tanır. Eski `urun.html?id=` adresleri çalışmaya devam eder. Sayfası henüz üretilmemiş bir ürün istenirse 404 sayfası onu dinamik ürün sayfasına yönlendirir.
 - **Site adresi.** `config.js → siteAdresi` boşken tam adres isteyen etiketler (link önizleme görseli, canonical) ve `sitemap.xml` üretilmez. Adres girilip `npm run sayfalar` çalıştırılınca eklenir.
-- **İçerik güvenlik politikası (CSP)** `araclar/sayfalari-uret.mjs → POLITIKA` satırındadır ve her sayfanın başına yazılır. Betik, yazı tipi, görsel ve istekler yalnız siteden; çerçeve yalnız Google Haritalar'dan. Bu yüzden sayfalara satır içi `<script>` yazılmaz, betikler `assets/js/` altına konur. Dışarıdan bir araç (ör. ziyaretçi sayacı) eklenecekse adresi bu satıra yazılmalıdır.
+- **İçerik güvenlik politikası (CSP)** `araclar/sayfalari-uret.mjs → politika()` içindedir ve her sayfanın başına yazılır. Betik, yazı tipi, görsel ve istekler yalnız siteden; çerçeve yalnız Google Haritalar'dan. Bu yüzden sayfalara satır içi `<script>` yazılmaz, betikler `assets/js/` altına konur. Dışarıdan bir araç (ör. ziyaretçi sayacı) eklenecekse adresi oraya yazılmalıdır.
 - **Mağaza bilgisi arama motorları için** ana sayfada schema.org `HomeGoodsStore` biçiminde durur (adres, telefon, çalışma saatleri).
 
 ## Testler

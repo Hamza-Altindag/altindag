@@ -112,6 +112,28 @@ test.describe("içerik güvenlik politikası", () => {
     for (const tur of ["script-src-elem: inline", "script-src-elem: https://kotu-site.test", "script-src-attr: inline", "frame-src: https://kotu-site.test", "connect-src: https://kotu-site.test"]) expect(ihlal).toContain(tur);
   });
 
+  test("hızlı yardım bir yapay zekâ adresine bağlanırsa yalnız o adrese izin verilir", async ({ page }) => {
+    expect(uret()["index.html"]).not.toContain("connect-src");
+    const chatbotAI = { aktif: true, endpoint: "https://yardim.ornek.test/soru" };
+    const sayfa = uret({ ayar: { chatbotAI } })["index.html"];
+    expect(sayfa).toContain("connect-src 'self' https://yardim.ornek.test;");
+    const cors = { "access-control-allow-origin": "*" }, istekler = [];
+    await page.route("https://yardim.ornek.test/**", (r) => r.fulfill({ headers: cors, json: { yanit: "Cevap yapay zekâdan" } }));
+    await page.route("https://kotu-site.test/**", (r) => { istekler.push(r.request().url()); r.fulfill({ headers: cors, body: "" }); });
+    await page.route("**/index.html", (r) => r.fulfill({ contentType: "text/html; charset=utf-8", body: sayfa }));
+    await page.route("**/assets/js/config.js", async (r) => {
+      const yanit = await r.fetch();
+      r.fulfill({ response: yanit, body: `${await yanit.text()}\nwindow.ALTINDAG_CONFIG.chatbotAI = ${JSON.stringify(chatbotAI)};\n` });
+    });
+    await page.goto("index.html");
+    await page.click(".cb-ac");
+    await page.fill("#cbInput", "perde");
+    await page.press("#cbInput", "Enter");
+    await expect(page.locator("#cbAkis")).toContainText("Cevap yapay zekâdan");
+    await page.evaluate(() => fetch("https://kotu-site.test/topla").catch(() => {}));
+    expect(istekler).toEqual([]);
+  });
+
   test("iletişim sayfasındaki harita Google Haritalar'dan açılır", async ({ page }) => {
     // Google'a gerçek istek gitmesin: cevabı test verir
     await page.route("https://www.google.com/**", (r) => r.fulfill({ contentType: "text/html", body: "<p>harita</p>" }));

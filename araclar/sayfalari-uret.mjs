@@ -107,18 +107,23 @@ const siteKoku = (C) => C.siteAdresi ? new URL(C.siteAdresi).pathname : "/";
 // sayfaya bir şekilde yabancı bir betik ya da satır içi kod girse bile çalışmaz.
 //   - style-src 'unsafe-inline': ürün renkleri style="--renk:…" ile verilir.
 //   - frame-src: iletişim sayfasındaki harita (config.js → haritaEmbed).
+//   - connect-src: hızlı yardım bir yapay zekâ adresine bağlanırsa (config.js → chatbotAI) yalnız o adres.
 // Sunucu ayarı istemesin diye <meta> ile verilir (GitHub Pages başlık eklemeye izin vermez).
-const POLITIKA = [
-  "default-src 'self'", "script-src 'self'", "style-src 'self' 'unsafe-inline'", "img-src 'self' data:",
-  "frame-src https://www.google.com https://maps.google.com", "object-src 'none'", "base-uri 'self'", "form-action 'self'"
-].join("; ");
+function politika(C) {
+  const ai = C.chatbotAI && C.chatbotAI.aktif && /^https?:/.test(C.chatbotAI.endpoint) && new URL(C.chatbotAI.endpoint).origin;
+  return [
+    "default-src 'self'", "script-src 'self'", "style-src 'self' 'unsafe-inline'", "img-src 'self' data:",
+    ai && `connect-src 'self' ${ai}`,
+    "frame-src https://www.google.com https://maps.google.com", "object-src 'none'", "base-uri 'self'", "form-action 'self'"
+  ].filter(Boolean).join("; ");
+}
 
 /* --- <head> bloğu -------------------------------------------------------------- */
 function basBlogu(C, A, { baslik, markaOnce, aciklama, adres, gorsel, gizli, tur, ek }) {
   const tam = (yol) => C.siteAdresi ? C.siteAdresi + yol : null;
   const resim = gorsel && tam(gorsel);
   const satirlar = [
-    `<meta http-equiv="Content-Security-Policy" content="${POLITIKA}">`,   // sonraki her şey için geçerli; ilk satır kalmalı
+    `<meta http-equiv="Content-Security-Policy" content="${politika(C)}">`,   // sonraki her şey için geçerli; ilk satır kalmalı
     `<title>${esc(A.sayfaBasligi(baslik, markaOnce))}</title>`,
     aciklama && `<meta name="description" content="${esc(aciklama)}">`,
     gizli && `<meta name="robots" content="noindex">`,

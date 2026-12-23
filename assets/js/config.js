@@ -89,6 +89,6 @@ window.ALTINDAG_CONFIG = {
   /* --- İleride yapay zekâ chatbot için (şimdilik pasif) ----------------- */
   chatbotAI: {
     aktif: false,
-    endpoint: ""   // ileride kendi backend adresiniz
+    endpoint: ""   // ileride kendi backend adresiniz; yazınca "npm run sayfalar" çalıştırın (güvenlik politikası o adrese izin verir)
   }
 };
