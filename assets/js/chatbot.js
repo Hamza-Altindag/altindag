@@ -13,6 +13,16 @@
   const esc = A.esc;
   const kesifVar = A.kesifVar;
 
+  // Mağazanın kuralını bilmediğimiz konular (kargo, taksit…): cevap uydurulmaz, konusu hazır yazılmış
+  // WhatsApp mesajı açılır. Mağaza bir konuyu netleştirince ilgili düğümün mesajı buraya yazılabilir.
+  const magazayaSor = (baslik, konu) => ({
+    mesaj: `<b>${baslik}</b> konusunda size yanlış bilgi vermek istemeyiz; en doğru cevabı mağazamız WhatsApp'tan verir.`,
+    secenekler: [
+      { e: "WhatsApp'tan sor", url: () => A.wa(`Merhaba, web sitenizden yazıyorum; ${konu} hakkında bilgi almak istiyorum.`) },
+      { e: "◀ Ana menü", git: "ana" }
+    ]
+  });
+
   /* --- akış düğümleri ------------------------------------------------ */
   const NODES = {
     ana: {
@@ -83,6 +93,31 @@
       ]
     },
 
+    kesif: {
+      mesaj: [
+        "📐 <b>Ücretsiz keşif</b>",
+        "Perde ve halı için evinize gelip ölçü alıyor, öneri sunuyoruz.",
+        "İlçenizi ve uygun gününüzü seçin; mesajınız WhatsApp'ta hazır açılır."
+      ],
+      secenekler: [
+        { e: "Ücretsiz keşif iste", url: () => "iletisim.html#kesif" },
+        { e: "WhatsApp'tan sor", url: () => A.wa("Merhaba, web sitenizden yazıyorum; ücretsiz keşif hakkında bilgi almak istiyorum.") },
+        { e: "◀ Ana menü", git: "ana" }
+      ]
+    },
+    evde_olcu: magazayaSor("Evde ölçü", "evde ölçü alınması"),
+    kargo: magazayaSor("Kargo ve teslimat", "kargo ve teslimat"),
+    montaj: magazayaSor("Montaj", "montaj"),
+    taksit: magazayaSor("Ödeme ve taksit", "ödeme ve taksit seçenekleri"),
+    iade: magazayaSor("İade ve değişim", "iade ve değişim"),
+    fiyat: {
+      mesaj: "Fiyatlar ürün, ölçü ve renge göre değişiyor. Size <b>net fiyatı</b> WhatsApp'tan hemen iletelim:",
+      secenekler: [
+        { e: "WhatsApp'a bağlan", url: () => A.wa("Merhaba, bir ürünün fiyatını öğrenmek istiyorum.") },
+        { e: "◀ Ana menü", git: "ana" }
+      ]
+    },
+
     perde: { mesajFn: () => turMesaj("perde"), seceneklerFn: () => turSecenek("perde") },
     hali: { mesajFn: () => turMesaj("hali"), seceneklerFn: () => turSecenek("hali") },
     tekstil: { mesajFn: () => turMesaj("ev-tekstil"), seceneklerFn: () => turSecenek("ev-tekstil") },
@@ -130,32 +165,40 @@
   }
 
   /* --- anahtar kelime eşleştirme --------------------------------- */
-  function eslesme(metin) {
-    const t = metin.toLocaleLowerCase("tr");
-    // Kelime içinde değil kelime başında ara: "telefon" içindeki "fon" perdeye gitmesin.
-    // Türkçe harflerde \b çalışmadığı için metin kelimelere bölünüyor.
-    const kelimeler = t.split(/[^a-zçğıöşü0-9]+/).filter(Boolean);
-    const har = (arr) => arr.some(w => w.includes(" ")
-      ? t.includes(w)
-      : kelimeler.some(k => k.startsWith(w)));
-    // "hali" Türkçe karaktersiz yazılan halı; "halinde" ile çakışmasın diye yalnız tam kelime
-    const tam = (arr) => arr.some(w => kelimeler.includes(w));
+  // Türkçe harfleri sadeleştir: "ÜCRET", "ucret" ve "FIYAT" (küçülünce "fıyat") aynı kelimeye iner
+  const sade = (m) => m.toLocaleLowerCase("tr").replace(/[çğıöşüâî]/g, h => ({ ç: "c", ğ: "g", ı: "i", ö: "o", ş: "s", ü: "u", â: "a", î: "i" }[h]));
 
-    // Önce niyet: ürün adı geçse bile soru fiyat ya da iletişimse ona cevap ver.
-    if (har(["fiyat", "kaç para", "kac para", "ücret", "ucret", "kaça", "kaca"])) return "fiyat";
-    if (har(["iletişim", "iletisim", "adres", "telefon", "numara", "nerede", "konum", "açık mı", "acik mi", "açıksınız", "aciksiniz", "kaçta", "kacta", "saat", "whatsapp"])) return "iletisim";
-    if (har(["ölçü", "olcu", "nasıl ölç", "kaç metre", "ebat"])) {
-      if (har(["perde", "tül", "tul", "fon", "zebra", "stor"])) return "olcu_perde";
-      if (har(["halı"]) || tam(["hali"])) return "olcu_hali";
-      if (har(["nevresim", "yatak", "örtü", "ortu", "havlu"])) return "olcu_tekstil";
+  function eslesme(metin) {
+    const t = sade(metin);
+    // Kelime içinde değil kelime başında ara: "telefon" içindeki "fon" perdeye gitmesin.
+    const kelimeler = t.split(/[^a-z0-9]+/).filter(Boolean);
+    // aranan kelimeler sadeleştirilmiş yazılır
+    const har = (arr) => arr.some(w => w.includes(" ") ? t.includes(w) : kelimeler.some(k => k.startsWith(w)));
+    // "halı" sadeleşince "hali" olur; "halinde" ile karışmasın diye ı ile yazılmış hâli ya da tam kelime aranır
+    const hali = () => metin.toLocaleLowerCase("tr").split(/[^a-zçğıöşü0-9]+/).some(k => k.startsWith("halı")) ||
+      kelimeler.some(k => ["hali", "halilar", "haliya", "haliyi"].includes(k));
+
+    // Önce niyet: ürün adı geçse bile soru bir hizmet, fiyat ya da iletişimse ona cevap ver.
+    // Keşif ve hizmetler fiyattan önce gelir: "ücretsiz keşif", "ücretsiz kargo" fiyat sorusu değildir.
+    if (har(["kesif", "kesfe"]) || /\b(eve|evime|evimize|adresime|adresimize)\b.*\b(gel|olc)/.test(t) || /\bolc\w*\b.*\bgel(ir|iyor|ebilir)/.test(t)) return kesifVar() ? "kesif" : "evde_olcu";
+    if (har(["kargo", "teslim", "gonderi"])) return "kargo";
+    if (har(["montaj", "monte", "takiyor", "takar"])) return "montaj";
+    if (har(["taksit", "kredi", "odeme", "pesin"])) return "taksit";
+    if (har(["iade", "degisim", "degistir"])) return "iade";
+    if (har(["fiyat", "kac para", "ucret", "kaca"])) return "fiyat";
+    if (har(["iletisim", "adres", "telefon", "numara", "nerede", "konum", "acik mi", "aciksiniz", "kacta", "saat", "whatsapp"])) return "iletisim";
+    if (har(["olcu", "nasil olc", "kac metre", "ebat"])) {
+      if (har(["perde", "tul", "fon", "zebra", "stor"])) return "olcu_perde";
+      if (hali()) return "olcu_hali";
+      if (har(["nevresim", "yatak", "ortu", "havlu"])) return "olcu_tekstil";
       return "olcu";
     }
-    if (har(["perde", "tül", "tul", "güneşlik", "guneslik", "fon", "zebra", "stor", "cam balkon", "cambalkon", "rustik"])) return "perde";
-    if (har(["halı", "kilim", "yolluk", "shaggy"]) || tam(["hali", "halilar"])) return "hali";
-    if (har(["havlu", "bornoz", "nevresim", "battaniye", "yorgan", "yatak örtü", "koltuk örtü", "pike"])) return "tekstil";
-    if (har(["çaydanlık", "caydanlik", "bardak", "fincan", "bıçak", "bicak", "tencere", "tava", "züccaciye", "zuccaciye"])) return "zuccaciye";
-    if (har(["hakkında", "hakkinda", "kimsiniz", "mağaza", "magaza", "ne zaman kur"])) return "hakkinda";
-    if (har(["merhaba", "selam", "iyi günler", "kolay gelsin"])) return "ana";
+    if (har(["perde", "tul", "guneslik", "fon", "zebra", "stor", "cam balkon", "cambalkon", "rustik"])) return "perde";
+    if (har(["kilim", "yolluk", "shaggy"]) || hali()) return "hali";
+    if (har(["havlu", "bornoz", "nevresim", "battaniye", "yorgan", "yatak ortu", "koltuk ortu", "pike"])) return "tekstil";
+    if (har(["caydanlik", "bardak", "fincan", "bicak", "tencere", "tava", "zuccaciye"])) return "zuccaciye";
+    if (har(["hakkinda", "kimsiniz", "magaza", "ne zaman kur"])) return "hakkinda";
+    if (har(["merhaba", "selam", "iyi gunler", "kolay gelsin"])) return "ana";
     return null;
   }
 
@@ -281,14 +324,6 @@
     setTimeout(() => {
       t.remove();
       const hedef = eslesme(metin);
-      if (hedef === "fiyat") {
-        botMesaj(`Fiyatlar ürün, ölçü ve renge göre değişiyor. Size <b>net fiyatı</b> WhatsApp'tan hemen iletelim:`);
-        seceneklerYaz([
-          { e: "WhatsApp'a bağlan", url: () => A.wa("Merhaba, bir ürünün fiyatını öğrenmek istiyorum.") },
-          { e: "◀ Ana menü", git: "ana" }
-        ]);
-        return;
-      }
       if (hedef) { goster(hedef); return; }
       botMesaj("Bunu tam anlayamadım 🤔 Aşağıdakilerden biriyle devam edebilir ya da WhatsApp'tan bize yazabilirsiniz.");
       seceneklerYaz([
