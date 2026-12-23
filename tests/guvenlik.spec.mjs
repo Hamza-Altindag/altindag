@@ -3,6 +3,7 @@ import { test, expect } from "@playwright/test";
 import { networkInterfaces } from "node:os";
 import { connect } from "node:net";
 import { uret } from "../araclar/sayfalari-uret.mjs";
+import { SAYFALAR, ac } from "./yardimci.mjs";
 
 /* --- 404 sayfası ----------------------------------------------------------- */
 test.describe("404 sayfası", () => {
@@ -57,5 +58,71 @@ test.describe("yerel sunucu", () => {
       s.on("timeout", () => { s.destroy(); bitir(false); });
     });
     expect(acildi).toBe(false);
+  });
+});
+
+/* --- İçerik güvenlik politikası (CSP) ----------------------------------------- */
+test.describe("içerik güvenlik politikası", () => {
+  // tarayıcının engellediği her şeyi topla
+  const ihlalleriTopla = (page) => page.addInitScript(() => {
+    window.ihlaller = [];
+    document.addEventListener("securitypolicyviolation", (e) => window.ihlaller.push(`${e.effectiveDirective}: ${e.blockedURI} ${e.sourceFile || ""}:${e.lineNumber}`));
+  });
+
+  test("üretilen her sayfada, betiklerden önce yazılı; satır içi betik yok", () => {
+    const sayfalar = Object.entries(uret()).filter(([y]) => y.endsWith(".html"));
+    expect(sayfalar.length).toBe(119);
+    for (const [yol, html] of sayfalar) {
+      const yer = html.indexOf('<meta http-equiv="Content-Security-Policy"');
+      expect(yer, yol).toBeGreaterThan(0);
+      expect(yer, yol).toBeLessThan(html.search(/<script|<link|<base/));
+      const betikler = html.match(/<script[^>]*>/g).filter(b => !b.includes(' src="assets/js/') && !b.includes("application/ld+json"));
+      expect(betikler, yol).toEqual([]);
+      expect(html, yol).not.toMatch(/<[^>]+\son[a-z]+=/i);
+    }
+  });
+
+  for (const [ad, adres, ayar] of SAYFALAR) {
+    test(`site kendi politikasına takılmaz: ${ad}`, async ({ page }) => {
+      await ihlalleriTopla(page);
+      await ac(page, adres, ayar);
+      // hızlı yardım penceresi de çizilsin
+      await page.click(".cb-ac");
+      await expect(page.locator(".cb-mesaj.bot").first()).toBeVisible();
+      expect(await page.evaluate(() => window.ihlaller)).toEqual([]);
+    });
+  }
+
+  test("sayfaya sızan yabancı kod çalışmaz", async ({ page }) => {
+    const istekler = [];
+    await page.route("https://kotu-site.test/**", (r) => { istekler.push(r.request().url()); r.fulfill({ contentType: "text/javascript", body: "window.sizdi = 'dis betik'" }); });
+    await ihlalleriTopla(page);
+    await page.goto("index.html");
+    await page.evaluate(async () => {
+      const s = document.createElement("script"); s.textContent = "window.sizdi = 'satir ici'"; document.body.append(s);
+      const d = document.createElement("script"); d.src = "https://kotu-site.test/x.js"; document.body.append(d);
+      const i = document.createElement("div"); i.innerHTML = `<img src="yok.png" onerror="window.sizdi = 'onerror'">`; document.body.append(i);
+      const f = document.createElement("iframe"); f.src = "https://kotu-site.test/form.html"; document.body.append(f);
+      await fetch("https://kotu-site.test/topla").catch(() => {});
+      await new Promise(r => setTimeout(r, 600));
+    });
+    expect(await page.evaluate(() => window.sizdi)).toBeUndefined();
+    expect(istekler).toEqual([]);
+    const ihlal = (await page.evaluate(() => window.ihlaller)).join("\n");
+    for (const tur of ["script-src-elem: inline", "script-src-elem: https://kotu-site.test", "script-src-attr: inline", "frame-src: https://kotu-site.test", "connect-src: https://kotu-site.test"]) expect(ihlal).toContain(tur);
+  });
+
+  test("iletişim sayfasındaki harita Google Haritalar'dan açılır", async ({ page }) => {
+    // Google'a gerçek istek gitmesin: cevabı test verir
+    await page.route("https://www.google.com/**", (r) => r.fulfill({ contentType: "text/html", body: "<p>harita</p>" }));
+    await page.route("**/assets/js/config.js", async (r) => {
+      const yanit = await r.fetch();
+      r.fulfill({ response: yanit, body: await yanit.text() + '\nwindow.ALTINDAG_CONFIG.iletisim.haritaEmbed = "https://www.google.com/maps/embed?pb=deneme";\n' });
+    });
+    await ihlalleriTopla(page);
+    await page.goto("iletisim.html");
+    await page.locator("#harita").scrollIntoViewIfNeeded();
+    await expect(page.frameLocator("#harita iframe").locator("p")).toHaveText("harita");
+    expect(await page.evaluate(() => window.ihlaller)).toEqual([]);
   });
 });

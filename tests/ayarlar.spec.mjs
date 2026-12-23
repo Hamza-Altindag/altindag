@@ -15,8 +15,17 @@ test.describe("keşif kapalıyken", () => {
       const kalan = await page.evaluate(() => document.body.innerText.match(/[^\n]*keşif[^\n]*/gi) || []);
       expect(kalan, adres).toEqual([]);
     }
-    // hızlı yardım: ölçü ve hakkımızda cevapları
+    // düğme, kart, form ve ürün sayfasındaki bağlantı
+    await page.goto("iletisim.html");
+    await expect(page.locator("#kesif")).toBeHidden();
+    await page.goto("urun/kadife-fon.html");
+    await expect(page.locator("#bilgiAl")).toBeVisible();
+    await expect(page.locator(".kesif-link")).toHaveCount(0);
     await page.goto("index.html");
+    await expect(page.locator("#heroKesif")).toHaveText("Hakkımızda");
+    await expect(page.locator("#heroKesif")).toHaveAttribute("href", "hakkimizda.html");
+    await expect(page.locator("#kesifKart")).toBeHidden();
+    // hızlı yardım: ölçü ve hakkımızda cevapları
     await page.click(".cb-ac");
     for (const soru of ["perde ölçüsü nasıl alınır", "mağazanız hakkında bilgi"]) {
       const once = await page.locator(".cb-mesaj.bot").count();

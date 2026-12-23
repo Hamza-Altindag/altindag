@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- uret:bas · araclar/sayfalari-uret.mjs yazar, elle değiştirmeyin -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-src https://www.google.com https://maps.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <title>Hakkımızda — Altındağ</title>
 <meta name="description" content="Altındağ mağazası: perde, halı, züccaciye ve ev tekstilinde kalite, doğru ürün ve dürüst fiyat.">
 <meta property="og:type" content="website">
@@ -83,13 +84,6 @@
 <script src="assets/js/catalog.js"></script>
 <script src="assets/js/chatbot.js"></script>
 <script src="assets/js/app.js"></script>
-<script>
-(function(){
-  var C = window.ALTINDAG_CONFIG;
-  if (C.kurulusYili){
-    document.getElementById("hikaye").insertAdjacentText("afterbegin", C.kurulusYili + " yılında ");
-  }
-})();
-</script>
+<script src="assets/js/hakkimizda.js"></script>
 </body>
 </html>

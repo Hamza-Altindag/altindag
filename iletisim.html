@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- uret:bas · araclar/sayfalari-uret.mjs yazar, elle değiştirmeyin -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-src https://www.google.com https://maps.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <title>İletişim — Altındağ</title>
 <meta name="description" content="Altındağ mağazası iletişim bilgileri: adres, telefon, WhatsApp, çalışma saatleri.">
 <meta property="og:type" content="website">
@@ -93,38 +94,6 @@
 <script src="assets/js/chatbot.js"></script>
 <script src="assets/js/app.js"></script>
 <script src="assets/js/kesif.js"></script>
-<script>
-(function(){
-  var C = window.ALTINDAG_CONFIG, A = window.ALTINDAG;
-
-  var esc = A.esc;
-
-  var i = C.iletisim;
-  document.getElementById("iletisimListe").innerHTML =
-    '<dt>Telefon</dt><dd><a href="tel:'+esc(i.telefonLink)+'">'+esc(i.telefon)+'</a></dd>'+
-    '<dt>WhatsApp</dt><dd><a href="'+A.wa("Merhaba, bilgi almak istiyorum.")+'" target="_blank" rel="noopener">Sohbet başlat</a></dd>'+
-    (i.eposta ? '<dt>E-posta</dt><dd><a href="mailto:'+esc(i.eposta)+'">'+esc(i.eposta)+'</a></dd>' : '')+
-    '<dt>Adres</dt><dd>'+esc(i.adres)+'</dd>';
-
-  document.getElementById("waBtn").href = A.wa("Merhaba, Altındağ'a ulaşmak istiyorum.");
-  document.getElementById("telBtn").href = "tel:" + i.telefonLink;
-
-  document.getElementById("saatListe").innerHTML = (i.calismaSaatleri||[]).map(function(s){
-    return '<dt>'+esc(s.gun)+'</dt><dd>'+esc(s.saat)+'</dd>';
-  }).join("");
-
-  var sos = C.sosyal||{}, parts=[];
-  [["Instagram",sos.instagram],["Facebook",sos.facebook],["YouTube",sos.youtube],["TikTok",sos.tiktok]].forEach(function(p){
-    if(p[1]) parts.push('<a href="'+esc(p[1])+'" target="_blank" rel="noopener">'+p[0]+'</a>');
-  });
-  document.getElementById("sosyalSatir").innerHTML = parts.join("");
-
-  if (i.haritaEmbed){
-    var harita = document.getElementById("harita");
-    harita.innerHTML = '<iframe src="'+esc(i.haritaEmbed)+'" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Konum"></iframe>';
-    harita.hidden = false;
-  }
-})();
-</script>
+<script src="assets/js/iletisim.js"></script>
 </body>
 </html>

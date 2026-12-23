@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- uret:bas · araclar/sayfalari-uret.mjs yazar, elle değiştirmeyin -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-src https://www.google.com https://maps.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <title>Altındağ — Perde, Halı, Züccaciye ve Ev Tekstili</title>
 <meta name="description" content="Altındağ mağazasının dijital vitrini. Perde, halı, züccaciye ve ev tekstili modellerini inceleyin, renkleri deneyin, beğendiklerinizi WhatsApp&#39;tan sorun.">
 <meta property="og:type" content="website">
@@ -116,20 +117,6 @@
 <script src="assets/js/catalog.js"></script>
 <script src="assets/js/chatbot.js"></script>
 <script src="assets/js/app.js"></script>
-<script>
-  (function(){
-    // sayaç katalogdan hesaplanır; model eklenip çıkarılınca kendiliğinden doğru kalır
-    var A = window.ALTINDAG;
-    document.getElementById("sayKategori").textContent = A.kategoriler.length;
-    document.getElementById("sayTur").textContent = A.kategoriler.reduce(function (t, k) { return t + k.turler.length; }, 0);
-    document.getElementById("sayModel").textContent = A.urunler.length;
-    var w = document.getElementById("heroWa");
-    if (w) w.href = window.ALTINDAG.wa("Merhaba, web sitenizden yazıyorum; Altındağ ürünleri hakkında bilgi almak istiyorum.");
-    // keşif hizmeti kapalıysa ikinci buton Hakkımızda'ya döner
-    if (!A.kesifVar()) {
-      var b = document.getElementById("heroKesif"); b.href = "hakkimizda.html"; b.textContent = "Hakkımızda";
-    }
-  })();
-</script>
+<script src="assets/js/anasayfa.js"></script>
 </body>
 </html>

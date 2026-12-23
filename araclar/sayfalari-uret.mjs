@@ -103,11 +103,22 @@ function magazaBilgisi(C, gorsel) {
 // 404 sayfası her adreste (ör. /a/b/c.html) açılabilir; göreli bağlantılar sitenin kökünden çözülmeli
 const siteKoku = (C) => C.siteAdresi ? new URL(C.siteAdresi).pathname : "/";
 
+// İçerik güvenlik politikası (CSP). Tarayıcı yalnız sitenin kendi betik, yazı tipi ve görsellerini yükler;
+// sayfaya bir şekilde yabancı bir betik ya da satır içi kod girse bile çalışmaz.
+//   - style-src 'unsafe-inline': ürün renkleri style="--renk:…" ile verilir.
+//   - frame-src: iletişim sayfasındaki harita (config.js → haritaEmbed).
+// Sunucu ayarı istemesin diye <meta> ile verilir (GitHub Pages başlık eklemeye izin vermez).
+const POLITIKA = [
+  "default-src 'self'", "script-src 'self'", "style-src 'self' 'unsafe-inline'", "img-src 'self' data:",
+  "frame-src https://www.google.com https://maps.google.com", "object-src 'none'", "base-uri 'self'", "form-action 'self'"
+].join("; ");
+
 /* --- <head> bloğu -------------------------------------------------------------- */
 function basBlogu(C, A, { baslik, markaOnce, aciklama, adres, gorsel, gizli, tur, ek }) {
   const tam = (yol) => C.siteAdresi ? C.siteAdresi + yol : null;
   const resim = gorsel && tam(gorsel);
   const satirlar = [
+    `<meta http-equiv="Content-Security-Policy" content="${POLITIKA}">`,   // sonraki her şey için geçerli; ilk satır kalmalı
     `<title>${esc(A.sayfaBasligi(baslik, markaOnce))}</title>`,
     aciklama && `<meta name="description" content="${esc(aciklama)}">`,
     gizli && `<meta name="robots" content="noindex">`,
