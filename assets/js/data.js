@@ -80,6 +80,10 @@
      mk(ad, uslup, malzeme, ...5 renk anahtarı)
      ===================================================================== */
   const mk = (ad, uslup, malzeme, ...renkler) => ({ ad, uslup, malzeme, renkler: c(...renkler) });
+  // Türünün genel ölçü bilgisi uymayan modeller:
+  //   kisi: "tek" | "cift" → ölçü yardımcısında yatak seçimi sabitlenir
+  //   olcu, olcuSecenek    → türünkinin yerine geçer
+  const ek = (model, alanlar) => Object.assign(model, alanlar);
 
   const KATALOG = {
 
@@ -121,7 +125,7 @@
           ]
         },
         zebra: {
-          ad: "Zebra Perde", olcu: "perde", gorsel: "zebra",
+          ad: "Zebra Perde", olcu: "perde-duz", gorsel: "zebra",
           kisa: "Şeffaf ve opak şeritli, ışığı kademeli ayarlayan modern stor.",
           modeller: [
             mk("Klasik Zebra", "düz şeritli, her odaya uygun", "polyester zebra kumaş", "kar", "krem", "bej", "gri", "fume"),
@@ -132,7 +136,7 @@
           ]
         },
         stor: {
-          ad: "Stor Perde", olcu: "perde", gorsel: "stor",
+          ad: "Stor Perde", olcu: "perde-duz", gorsel: "stor",
           kisa: "Tek parça, düz iner-kalkar; dar ve geniş her pencereye.",
           modeller: [
             mk("Düz Stor", "sade, mat yüzey", "leke tutmaz polyester", "kar", "krem", "bej", "gri", "antrasit"),
@@ -142,7 +146,7 @@
           ]
         },
         cambalkon: {
-          ad: "Cam Balkon Perdesi", olcu: "perde", gorsel: "cambalkon",
+          ad: "Cam Balkon Perdesi", olcu: "perde-duz", gorsel: "cambalkon",
           kisa: "Katlanır cam balkonlara özel, akordeon ve plise sistemler.",
           modeller: [
             mk("Plise Cam Balkon", "üstten alta plise, raylı", "ısıya dayanıklı plise kumaş", "kar", "krem", "gri", "bej", "fume"),
@@ -152,7 +156,7 @@
           ]
         },
         rustik: {
-          ad: "Rustik Perde", olcu: "perde", gorsel: "rustik",
+          ad: "Rustik Perde", olcu: "rustik", gorsel: "rustik",
           kisa: "Görünür borulu klasik askı sistemi; fon ve tülle birlikte.",
           modeller: [
             mk("Ahşap Rustik Takım", "doğal ahşap boru + halka", "kayın ahşabı", "kahve", "vizon", "tarcin", "antrasit", "kar"),
@@ -343,9 +347,9 @@
           kisa: "Tek parça nevresim, çarşaf ve yastık kılıfı seçenekleri.",
           modeller: [
             mk("Pamuk Nevresim", "nefes alır, her mevsim", "%100 pamuk ranforce", "kar", "buz", "gri", "pudra", "yesilCay"),
-            mk("Saten Çarşaf", "ipeksi parlaklık, serin", "pamuk saten", "krem", "vizon", "petrol", "gulKurusu", "gri"),
+            ek(mk("Saten Çarşaf", "ipeksi parlaklık, serin", "pamuk saten", "krem", "vizon", "petrol", "gulKurusu", "gri"), { olcuSecenek: {} }),
             mk("Yıkanmış Yumuşak Nevresim", "taş yıkama, buruşuk-şık", "yıkanmış pamuk", "vizon", "haki", "gri", "pudra", "buz"),
-            mk("Yastık Kılıfı Seti", "2'li, gizli düğmeli", "pamuk ranforce", "kar", "gri", "petrol", "bordo", "krem")
+            ek(mk("Yastık Kılıfı Seti", "2'li, gizli düğmeli", "pamuk ranforce", "kar", "gri", "petrol", "bordo", "krem"), { olcu: "yalniz-adet" })
           ]
         },
         "nevresim-takimi": {
@@ -355,8 +359,8 @@
             mk("Düz Renk Takım", "sade, iki renk kombinli", "pamuk ranforce", "gri", "petrol", "vizon", "pudra", "ormanYesili"),
             mk("Desenli Pamuk Takım", "çiçek/geometrik baskı", "%100 pamuk", "krem", "buz", "gulKurusu", "hardal", "yesilCay"),
             mk("Saten Çeyiz Takımı", "nakış detaylı, kutulu", "pamuk saten", "kar", "pudra", "altin", "vizon", "lacivert"),
-            mk("Çift Kişilik Uyku Seti", "nevresim + çarşaf + 4 kılıf", "ranforce pamuk", "petrol", "antrasit", "bordo", "haki", "gri"),
-            mk("Çocuk Nevresim Takımı", "neşeli desen, tek kişilik", "yumuşak pamuk", "buz", "mint", "somon", "safran", "lila")
+            ek(mk("Çift Kişilik Uyku Seti", "nevresim + çarşaf + 4 kılıf", "ranforce pamuk", "petrol", "antrasit", "bordo", "haki", "gri"), { kisi: "cift" }),
+            ek(mk("Çocuk Nevresim Takımı", "neşeli desen, tek kişilik", "yumuşak pamuk", "buz", "mint", "somon", "safran", "lila"), { kisi: "tek" })
           ]
         },
         battaniye: {
@@ -365,8 +369,8 @@
           modeller: [
             mk("Peluş Battaniye", "çift taraflı, tüy bırakmaz", "mikro peluş", "gri", "vizon", "petrol", "pudra", "antrasit"),
             mk("Pamuk Örme Battaniye", "yazlık, hafif, saçaklı", "örme pamuk", "krem", "buz", "yesilCay", "gulKurusu", "gri"),
-            mk("Kadife Tv Battaniyesi", "tek kişilik, sıcak", "flanel kadife", "bordo", "lacivert", "ormanYesili", "hardal", "kahve"),
-            mk("Çift Kişilik Battaniye", "geniş, yatak üstü", "mikrofiber peluş", "vizon", "gri", "antrasit", "petrol", "krem")
+            ek(mk("Kadife Tv Battaniyesi", "tek kişilik, sıcak", "flanel kadife", "bordo", "lacivert", "ormanYesili", "hardal", "kahve"), { kisi: "tek" }),
+            ek(mk("Çift Kişilik Battaniye", "geniş, yatak üstü", "mikrofiber peluş", "vizon", "gri", "antrasit", "petrol", "krem"), { kisi: "cift" })
           ]
         },
         yorgan: {
@@ -376,7 +380,7 @@
             mk("Dört Mevsim Yorgan", "orta dolgu, tüm yıl", "silikon elyaf dolgu", "kar", "krem", "gri", "buz", "pudra"),
             mk("Kışlık Sıcak Yorgan", "yüksek dolgu, ısı tutar", "mikrofiber elyaf", "kar", "gri", "vizon", "petrol", "krem"),
             mk("Yazlık İnce Yorgan", "hafif, nefes alır", "pamuklu elyaf", "kar", "buz", "yesilCay", "somon", "gri"),
-            mk("Çift Kişilik Yorgan", "geniş, dikişli kanal dolgu", "silikon elyaf", "kar", "krem", "gri", "vizon", "buz")
+            ek(mk("Çift Kişilik Yorgan", "geniş, dikişli kanal dolgu", "silikon elyaf", "kar", "krem", "gri", "vizon", "buz"), { kisi: "cift" })
           ]
         }
       }
@@ -543,8 +547,10 @@
           turAd: tur.ad,
           uslup: m.uslup,
           malzeme: m.malzeme,
-          olcuTipi: tur.olcu,          // perde | hali | hazir | adet | yatak | secim | null (araç yok)
-          olcuSecenek: OLCU_SECENEK[turKey] || null,
+          // perde | perde-duz | rustik | hali | hazir | adet | yatak | yalniz-adet | secim | null (araç yok)
+          olcuTipi: m.olcu || tur.olcu,
+          olcuSecenek: m.olcuSecenek || OLCU_SECENEK[turKey] || null,
+          kisi: m.kisi || null,        // yalnız tek ya da çift kişilik olan modeller
           gorsel: tur.gorsel,          // visuals.js render türü
           renkler: m.renkler,          // [{ad,hex} x5]
           aciklama: aciklamaMetni(katKey, turKey, tur, m),

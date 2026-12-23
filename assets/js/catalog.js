@@ -10,6 +10,7 @@
   const V = A.visual;
   const qs = new URLSearchParams(location.search);
   const $ = (s, r = document) => r.querySelector(s);
+  const kesifVar = () => !!(CFG.kesif && CFG.kesif.aktif);
 
   const kalpSVG = `<svg viewBox="0 0 24 24"><path d="M12 21s-7-4.6-9.5-9C1 9 2.5 5.5 6 5.5c2 0 3.3 1.2 4 2.3.7-1.1 2-2.3 4-2.3 3.5 0 5 3.5 3.5 6.5C19 16.4 12 21 12 21z"/></svg>`;
 
@@ -212,7 +213,7 @@
             <a class="btn hayalet kucuk" href="tel:${esc(CFG.iletisim.telefonLink)}">Telefonla ara</a>
             <button type="button" class="btn hayalet kucuk" id="favEkle" aria-pressed="${A.fav.has(u.id)}">${A.fav.has(u.id) ? "★ Listemde" : "☆ İlgileniyorum"}</button>
           </div>
-          ${CFG.kesif && CFG.kesif.aktif && (u.kategori === "perde" || u.kategori === "hali")
+          ${kesifVar() && (u.kategori === "perde" || u.kategori === "hali")
             ? `<a class="kesif-link" href="iletisim.html#kesif">Evinize gelip ölçelim: ücretsiz keşif iste →</a>` : ""}
         </div>
 
@@ -233,6 +234,7 @@
     const sahne = $("#sahne", kok);
     const renkAdi = $("#renkAdi", kok);
     const bilgiAl = $("#bilgiAl", kok);
+    let olcuYaz = () => {};
 
     function ciz() {
       const r = u.renkler[renkIndex];
@@ -240,6 +242,7 @@
       renkAdi.textContent = r.ad;
       bilgiAl.href = $("#ctaWa", kok).href = A.bilgiAlLink(u, r.ad);
       A.yardimMesaji = A.bilgiAlMesaj(u, r.ad);
+      olcuYaz();   // ölçü mesajında da seçilen renk yazar
       $$("[data-ri], [data-ti]", kok).forEach(b => {
         const secili = +(b.dataset.ri ?? b.dataset.ti) === renkIndex;
         b.classList.toggle("aktif", secili); b.setAttribute("aria-pressed", secili);
@@ -294,7 +297,7 @@
     const olcuKutu = $("#olcuArac", kok);
     olcuKutu.innerHTML = olcuAraci(u);
     olcuKutu.hidden = !olcuKutu.innerHTML;
-    olcuAracBagla(kok, u);
+    olcuYaz = olcuAracBagla(kok, u, () => u.renkler[renkIndex].ad);
 
     // benzer
     const benzer = A.urunler.filter(x => x.tur === u.tur && x.id !== u.id).slice(0, 4);
@@ -307,120 +310,144 @@
   }
 
   /* --- ÖLÇÜ & BİLGİ YARDIMCISI -------------------------------- */
+  // Hangi ürün türünde hangi araç çıkar: data.js → olcu (perde, perde-duz, rustik, hali, hazir, adet, yatak, yalniz-adet, secim)
+  const HALI_BOYLARI = [[80, 150], [120, 180], [160, 230], [200, 290], [240, 340]];
+  const HAZIR_BOYLAR = [[160, 230], [200, 290]];   // "Hazır 6 m²" türünde satılan boylar
+  const EN_AZ_CM = 20, EN_COK_CM = 2000;           // bu aralığın dışı yazım hatası sayılır, hesap yapılmaz
+  const KISI = { tek: "Tek kişilik", cift: "Çift kişilik" };
+
   function olcuAraci(u) {
-    if (u.olcuTipi === "perde") {
-      return `<h3>Ölçü & kumaş yardımcısı</h3>
-      <p class="arac-not">Yaklaşık değer verir — kesin ölçü için ücretsiz keşif yapıyoruz.</p>
-      <div class="olcu-grid">
-        <label>Pencere eni (cm)<input type="number" id="oEn" min="20" placeholder="ör. 200"></label>
-        <label>Pencere boyu (cm)<input type="number" id="oBoy" min="20" placeholder="ör. 250"></label>
+    const cm = (id, etiket, ornek) => `<label>${etiket} (cm)<input type="number" id="${id}" min="${EN_AZ_CM}" max="${EN_COK_CM}" inputmode="numeric" placeholder="ör. ${ornek}"></label>`;
+    const adet = `<label>Adet<input type="number" id="oAdet" min="1" max="999" inputmode="numeric" value="1"></label>`;
+    const arac = (baslik, not, alanlar, dugme) => `<h3>${baslik}</h3>
+      ${not ? `<p class="arac-not">${not}</p>` : ""}
+      <div class="olcu-grid">${alanlar}</div>
+      <div class="olcu-cikti" id="oCikti"></div>
+      <a class="btn wa kucuk" id="oWa" href="#" target="_blank" rel="noopener">${dugme}</a>`;
+    const yaklasik = "Yaklaşık değer verir" + (kesifVar() ? " — kesin ölçü için ücretsiz keşif yapıyoruz." : "; kesin ölçüyü birlikte alırız.");
+
+    switch (u.olcuTipi) {
+      case "perde":
+        return arac("Ölçü & kumaş yardımcısı", yaklasik, cm("oEn", "Pencere eni", 200) + cm("oBoy", "Pencere boyu", 250) + `
         <label>Pile sıklığı<select id="oKat">
           <option value="2">Az (2 kat) — düz görünüm</option>
           <option value="2.5" selected>Orta (2,5 kat) — dengeli</option>
           <option value="3">Sık (3 kat) — dolgun</option></select></label>
-        <label>Model<input value="${esc(u.ad)}" readonly></label>
-      </div>
-      <div class="olcu-cikti" id="oCikti">Ölçüleri girin, yaklaşık kumaş miktarını hesaplayalım.</div>
-      <a class="btn wa kucuk" id="oWa" href="#" target="_blank" rel="noopener">Bu ölçülerle bilgi al</a>`;
-    }
-    if (u.olcuTipi === "hali" || u.olcuTipi === "hazir") {
-      return `<h3>Halı ölçü yardımcısı</h3>
-      <p class="arac-not">Oda ölçünüze göre uygun standart boyu öneririz.</p>
-      <div class="olcu-grid">
-        <label>Oda / alan eni (cm)<input type="number" id="oEn" min="50" placeholder="ör. 300"></label>
-        <label>Oda / alan boyu (cm)<input type="number" id="oBoy" min="50" placeholder="ör. 400"></label>
-      </div>
-      <div class="olcu-cikti" id="oCikti">Ölçüleri girin, uygun halı boyunu önerelim.</div>
-      <a class="btn wa kucuk" id="oWa" href="#" target="_blank" rel="noopener">Önerilen boyla bilgi al</a>`;
-    }
-    if (u.olcuTipi === "adet") {
-      return `<h3>Kaç kişilik?</h3>
-      <div class="olcu-grid">
-        <label>Kişi sayısı<input type="number" id="oKisi" min="1" placeholder="ör. 6"></label>
-        <label>&nbsp;<span class="kucuk-not">Takımlar 6'lı satılır.</span></label>
-      </div>
-      <div class="olcu-cikti" id="oCikti">Kişi sayısını girin, kaç takım gerektiğini hesaplayalım.</div>
-      <a class="btn wa kucuk" id="oWa" href="#" target="_blank" rel="noopener">Bu adetle bilgi al</a>`;
-    }
-    if (u.olcuTipi === "yatak") {
-      return `<h3>Ölçü yardımcısı</h3>
-      <div class="olcu-grid">
-        <label>Yatak<select id="oYatak">
+        <label>Model<input value="${esc(u.ad)}" readonly></label>`, "Bu ölçülerle bilgi al");
+      case "perde-duz":   // zebra, stor, cam balkon: pile yok
+        return arac("Ölçü yardımcısı", yaklasik, cm("oEn", "Pencere eni", 200) + cm("oBoy", "Pencere boyu", 250), "Bu ölçülerle bilgi al");
+      case "rustik":      // askı borusu: yalnız en gerekir
+        return arac("Ölçü yardımcısı", "Boru boyu pencerenin enine göre belirlenir.", cm("oEn", "Pencere eni", 200), "Bu ölçüyle bilgi al");
+      case "hali":
+      case "hazir":
+        return arac("Halı ölçü yardımcısı", "Oda ölçünüze göre uygun " + (u.olcuTipi === "hazir" ? "hazır boyu" : "standart boyu") + " öneririz.",
+          cm("oEn", "Oda / alan eni", 300) + cm("oBoy", "Oda / alan boyu", 400), "Önerilen boyla bilgi al");
+      case "adet":
+        return arac("Kaç kişilik?", "", `<label>Kişi sayısı<input type="number" id="oKisi" min="1" max="999" inputmode="numeric" placeholder="ör. 6"></label>
+        <label>&nbsp;<span class="kucuk-not">Takımlar 6'lı satılır.</span></label>`, "Bu adetle bilgi al");
+      case "yatak":       // model yalnız tek ya da çift kişilikse seçim sabittir
+        return arac("Ölçü yardımcısı", "", (u.kisi ? `<label>Yatak<input value="${KISI[u.kisi]}" readonly></label>` : `<label>Yatak<select id="oYatak">
           <option value="tek">Tek kişilik</option>
           <option value="cift" selected>Çift kişilik</option>
-          <option value="diger">Emin değilim</option></select></label>
-        <label>Adet<input type="number" id="oAdet" min="1" value="1"></label>
-      </div>
-      <div class="olcu-cikti" id="oCikti">Seçiminize göre uygun ölçüyü önerelim.</div>
-      <a class="btn wa kucuk" id="oWa" href="#" target="_blank" rel="noopener">Bu bilgiyle sor</a>`;
+          <option value="diger">Emin değilim</option></select></label>`) + adet, "Bu bilgiyle sor");
+      case "yalniz-adet":
+        return arac("Kaç adet?", "", adet, "Bu adetle bilgi al");
+      case "secim": {
+        const s = u.olcuSecenek;
+        return s ? arac("Ölçü yardımcısı", "", `<label>${esc(s.etiket)}<select id="oSecim">${s.liste.map(x => `<option>${esc(x)}</option>`).join("")}</select></label>` + adet, "Bu bilgiyle sor") : "";
+      }
+      default:
+        return "";
     }
-    if (u.olcuTipi === "secim" && u.olcuSecenek) {
-      const s = u.olcuSecenek;
-      return `<h3>Ölçü yardımcısı</h3>
-      <div class="olcu-grid">
-        <label>${esc(s.etiket)}<select id="oSecim">${s.liste.map(x => `<option>${esc(x)}</option>`).join("")}</select></label>
-        <label>Adet<input type="number" id="oAdet" min="1" value="1"></label>
-      </div>
-      <div class="olcu-cikti" id="oCikti">Seçiminizi yapın, mesajınızı hazırlayalım.</div>
-      <a class="btn wa kucuk" id="oWa" href="#" target="_blank" rel="noopener">Bu bilgiyle sor</a>`;
-    }
-    return "";
   }
 
-  function olcuAracBagla(kok, u) {
-    const cikti = $("#oCikti", kok); const wa = $("#oWa", kok);
-    if (!cikti) return;
-    const say = () => {
-      let metin = "", waMsg = `Merhaba, "${u.ad} – ${u.turAd}" için bilgi almak istiyorum.`;
-      if (u.olcuTipi === "perde") {
-        const en = +$("#oEn", kok).value, boy = +$("#oBoy", kok).value, kat = +$("#oKat", kok).value;
-        if (en > 0 && boy > 0) {
-          const mt = (en * kat / 100).toLocaleString("tr-TR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-          metin = `Yaklaşık <b>${mt} m</b> kumaş gerekir (${en}×${boy} cm, ${String(kat).replace(".", ",")} kat pile). Dikiş, kurşun bant ve montaj dahil fiyatı iletelim.`;
-          waMsg = `Merhaba, "${u.ad}" perdesi için ${en}x${boy} cm ölçü ve ${String(kat).replace(".", ",")} kat pile ile fiyat bilgisi almak istiyorum.`;
-        } else metin = "Ölçüleri girin, yaklaşık kumaş miktarını hesaplayalım.";
-      } else if (u.olcuTipi === "hali" || u.olcuTipi === "hazir") {
-        const en = +$("#oEn", kok).value, boy = +$("#oBoy", kok).value;
-        if (en > 0 && boy > 0) {
-          const boyutlar = [[80, 150], [120, 180], [160, 230], [200, 290], [240, 340]];
-          // kısa kenar halının enine, uzun kenar boyuna karşılık gelir; her kenarda en az 20 cm zemin kalsın
-          const kisa = Math.min(en, boy), uzun = Math.max(en, boy);
-          const uygun = boyutlar.filter(([e, b]) => e <= kisa - 40 && b <= uzun - 40);
-          if (!uygun.length) {
-            metin = "Bu alan standart halı boylarından küçük; yolluk ya da özel ölçü öneririz.";
-            waMsg = `Merhaba, ${en}x${boy} cm alan için "${u.ad}" halısını özel ölçüde düşünüyorum, fiyat bilgisi alabilir miyim?`;
-          } else {
-            const sec = uygun[uygun.length - 1];
-            const pay = Math.min(kisa - sec[0], uzun - sec[1]) / 2;
-            metin = `Bu alan için <b>${sec[0]}×${sec[1]} cm</b> halı dengeli durur (kenarlarda en az ~${Math.floor(pay)} cm zemin kalır).`;
-            waMsg = `Merhaba, ${en}x${boy} cm alan için "${u.ad}" halısını ${sec[0]}x${sec[1]} cm ölçüde düşünüyorum, fiyat bilgisi alabilir miyim?`;
-          }
-        } else metin = "Ölçüleri girin, uygun halı boyunu önerelim.";
-      } else if (u.olcuTipi === "adet") {
-        const k = +$("#oKisi", kok).value;
-        if (k > 0) {
-          const takim = Math.ceil(k / 6);
-          metin = takim === 1
-            ? `<b>1 adet 6'lı takım</b> yeterli olur.`
-            : `<b>${takim} adet 6'lı takım</b> (${takim * 6} kişilik) uygun olur.`;
-          waMsg = `Merhaba, ${k} kişilik kullanım için "${u.ad}" ürününden ${takim} adet 6'lı takım düşünüyorum, fiyat bilgisi alabilir miyim?`;
-        } else metin = "Kişi sayısını girin, kaç takım gerektiğini hesaplayalım.";
-      } else if (u.olcuTipi === "yatak") {
-        const y = $("#oYatak", kok).value, adet = +$("#oAdet", kok).value || 1;
-        const s = u.olcuSecenek || {};
-        const olcu = y === "diger" ? "ölçüsü mağazada birlikte belirlenecek" : `${y === "tek" ? "tek" : "çift"} kişilik (${s[y]})`;
-        metin = `${adet} adet, <b>${olcu}</b> öneriyoruz.`;
-        waMsg = `Merhaba, "${u.ad}" ürününden ${adet} adet${y === "diger" ? "" : ", " + olcu} olarak bilgi almak istiyorum.`;
-      } else {
-        const secim = $("#oSecim", kok).value, adet = +$("#oAdet", kok).value || 1;
-        metin = `${adet} adet, <b>${esc(secim)}</b>.`;
-        waMsg = `Merhaba, "${u.ad}" ürününden ${adet} adet, ${secim} olarak bilgi almak istiyorum.`;
-      }
-      cikti.innerHTML = metin;
-      wa.href = A.wa(waMsg);
+  // Girilen değerlere göre ekranda görünecek metin ve WhatsApp mesajı: { metin, mesaj }
+  function olcuCevabi(u, renk, deger) {
+    const urun = `"${u.ad}" (${renk})`;
+    const genel = `Merhaba, "${u.ad} – ${u.turAd}" (${renk}) için bilgi almak istiyorum.`;
+    const sayi = (n) => n.toLocaleString("tr-TR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    const adet = Math.min(999, Math.max(1, Math.floor(+deger("#oAdet")) || 1));
+    const tamam = (metin, mesaj) => ({ metin, mesaj });
+    const bekle = (metin) => ({ metin, mesaj: genel });
+
+    // en ve boy alanları: boşsa yönlendirme, aralık dışındaysa uyarı; ikisi de uygunsa null
+    const eksik = (alanlar, yonlendirme) => {
+      const d = alanlar.map(a => deger(a));
+      if (d.some(x => x === "")) return bekle(yonlendirme);
+      if (d.some(x => !(+x >= EN_AZ_CM && +x <= EN_COK_CM))) return bekle(`Ölçüyü kontrol edin: santimetre olarak ${EN_AZ_CM} ile ${EN_COK_CM} arasında olmalı.`);
+      return null;
     };
-    kok.querySelectorAll("#olcuArac input, #olcuArac select").forEach(i => i.addEventListener("input", say));
-    say();
+    const en = +deger("#oEn"), boy = +deger("#oBoy");
+
+    switch (u.olcuTipi) {
+      case "perde": {
+        const kat = +deger("#oKat"), katYazi = String(kat).replace(".", ",");
+        return eksik(["#oEn", "#oBoy"], "Ölçüleri girin, yaklaşık kumaş miktarını hesaplayalım.") || tamam(
+          `Yaklaşık <b>${sayi(en * kat / 100)} m</b> kumaş gerekir (${en}×${boy} cm, ${katYazi} kat pile). Dikiş, kurşun bant ve montaj dahil fiyatı iletelim.`,
+          `Merhaba, ${urun} perdesi için ${en}x${boy} cm ölçü ve ${katYazi} kat pile ile fiyat bilgisi almak istiyorum.`);
+      }
+      case "perde-duz":
+        return eksik(["#oEn", "#oBoy"], "Ölçüleri girin, yaklaşık alanı hesaplayalım.") || tamam(
+          `Yaklaşık <b>${sayi(en * boy / 10000)} m²</b> (${en}×${boy} cm). Bu ölçüye göre net fiyatı iletelim.`,
+          `Merhaba, ${urun} perdesi için ${en}x${boy} cm ölçüyle fiyat bilgisi almak istiyorum.`);
+      case "rustik":
+        return eksik(["#oEn"], "Pencere enini girin, mesajınızı hazırlayalım.") || tamam(
+          `<b>${en} cm</b> pencere eni için uygun boru takımının fiyatını iletelim.`,
+          `Merhaba, ${urun} için pencere enim ${en} cm, fiyat bilgisi almak istiyorum.`);
+      case "hali":
+      case "hazir": {
+        const hazir = u.olcuTipi === "hazir";
+        const e = eksik(["#oEn", "#oBoy"], "Ölçüleri girin, uygun halı boyunu önerelim.");
+        if (e) return e;
+        // kısa kenar halının enine, uzun kenar boyuna karşılık gelir; her kenarda en az 20 cm zemin kalsın
+        const kisa = Math.min(en, boy), uzun = Math.max(en, boy);
+        const uygun = (hazir ? HAZIR_BOYLAR : HALI_BOYLARI).filter(([a, b]) => a <= kisa - 40 && b <= uzun - 40);
+        if (!uygun.length) return hazir
+          ? tamam(`Hazır boylar (${HAZIR_BOYLAR.map(b => b.join("×")).join(" ve ")} cm) bu alana büyük gelir. <a href="katalog.html?kat=hali">Diğer halılara bakın</a> ya da bize sorun.`,
+            `Merhaba, ${en}x${boy} cm alanım var; ${urun} halısının hazır boyları büyük geliyor, hangi halıyı önerirsiniz?`)
+          : tamam("Bu alan standart halı boylarından küçük; yolluk ya da özel ölçü öneririz.",
+            `Merhaba, ${en}x${boy} cm alan için ${urun} halısını özel ölçüde düşünüyorum, fiyat bilgisi alabilir miyim?`);
+        const [a, b] = uygun[uygun.length - 1];
+        const pay = Math.floor(Math.min(kisa - a, uzun - b) / 2);
+        return tamam(`Bu alan için <b>${a}×${b} cm</b> halı dengeli durur (kenarlarda en az ~${pay} cm zemin kalır).`,
+          `Merhaba, ${en}x${boy} cm alan için ${urun} halısını ${a}x${b} cm ölçüde düşünüyorum, fiyat bilgisi alabilir miyim?`);
+      }
+      case "adet": {
+        const kisi = Math.min(999, Math.floor(+deger("#oKisi")));
+        if (!(kisi > 0)) return bekle("Kişi sayısını girin, kaç takım gerektiğini hesaplayalım.");
+        const takim = Math.ceil(kisi / 6);
+        return tamam(takim === 1 ? `<b>1 adet 6'lı takım</b> yeterli olur.` : `<b>${takim} adet 6'lı takım</b> (${takim * 6} kişilik) uygun olur.`,
+          `Merhaba, ${kisi} kişilik kullanım için ${urun} ürününden ${takim} adet 6'lı takım düşünüyorum, fiyat bilgisi alabilir miyim?`);
+      }
+      case "yatak": {
+        const kisi = u.kisi || deger("#oYatak");
+        if (kisi === "diger") return tamam(`${adet} adet, <b>ölçüsü mağazada birlikte belirlenecek</b>.`, `Merhaba, ${urun} ürününden ${adet} adet için ölçü konusunda bilgi almak istiyorum.`);
+        const boyut = (u.olcuSecenek || {})[kisi];
+        const olcu = KISI[kisi].toLocaleLowerCase("tr") + (boyut ? `, ${boyut}` : "");
+        return tamam(`${adet} adet, <b>${olcu}</b>.`, `Merhaba, ${urun} ürününden ${adet} adet, ${olcu} olarak bilgi almak istiyorum.`);
+      }
+      case "yalniz-adet":
+        return tamam(`<b>${adet} adet</b> için fiyatı iletelim.`, `Merhaba, ${urun} ürününden ${adet} adet için bilgi almak istiyorum.`);
+      default: {
+        const secim = deger("#oSecim");
+        return tamam(`${adet} adet, <b>${esc(secim)}</b>.`, `Merhaba, ${urun} ürününden ${adet} adet, ${secim} olarak bilgi almak istiyorum.`);
+      }
+    }
+  }
+
+  // Aracı bağlar; dönen fonksiyon cevabı yeniden yazar (renk değişince çağrılır)
+  function olcuAracBagla(kok, u, renkAdi) {
+    const cikti = $("#oCikti", kok), wa = $("#oWa", kok);
+    if (!cikti) return () => {};
+    const deger = (sec) => { const e = $(sec, kok); return e ? e.value.trim() : ""; };
+    const yaz = () => {
+      const c = olcuCevabi(u, renkAdi(), deger);
+      cikti.innerHTML = c.metin;
+      wa.href = A.wa(c.mesaj);
+    };
+    kok.querySelectorAll("#olcuArac input, #olcuArac select").forEach(i => i.addEventListener("input", yaz));
+    yaz();
+    return yaz;
   }
 
   /* =============================================================

@@ -357,6 +357,7 @@ button.cip { font-family: inherit; color: inherit; }
 .olcu-grid input, .olcu-grid select, .olcu-grid textarea { width: 100%; min-width: 0; padding: .6em; border-radius: 8px; border: 1px solid var(--cizgi); background: var(--kum); font: inherit; color: inherit; }
 .olcu-cikti { margin-top: 12px; font-size: .92rem; background: var(--kum); border-radius: 10px; padding: 12px; }
 .olcu-cikti b { color: var(--altin-koyu); }
+.olcu-cikti a { font-weight: 600; text-decoration: underline; }
 
 /* --- Hızlı yardım (WhatsApp balonu) ------------------------- */
 .cb-ac {
